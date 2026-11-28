@@ -1,13 +1,14 @@
 
 
+
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { supabase } from "../supabase";
 import "./MyOrders.css";
 
 function MyOrders({ currentUser }) {
   const navigate = useNavigate();
-
+  const { isAr } = useOutletContext();
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -15,120 +16,117 @@ function MyOrders({ currentUser }) {
   const [deletingId, setDeletingId] = useState(null);
 
   const statusLabels = {
-    Pending: "قيد المراجعة",
-    Processing: "جاري التجهيز",
-    Delivered: "تم التسليم",
+    Pending: isAr ? "قيد المراجعة" : "Pending",
+    Processing: isAr ? "جاري التجهيز" : "Processing",
+    Delivered: isAr ? "تم التسليم" : "Delivered",
   };
 
-useEffect(() => {
-  const fetchOrders = async () => {
-    try {
-      if (!currentUser || currentUser.role !== "customer") {
-        setLoading(false);
-        return;
-      }
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        if (!currentUser || currentUser.role !== "customer") {
+          setLoading(false);
+          return;
+        }
 
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
+        const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
 
-      if (userError) throw userError;
+        if (userError) throw userError;
 
-      if (!user || user.id !== currentUser.id) {
-        throw new Error("جلسة تسجيل الدخول غير متطابقة");
-      }
+        if (!user || user.id !== currentUser.id) {
+          throw new Error("جلسة تسجيل الدخول غير متطابقة");
+        }
 
-      // 1. جلب طلبات العميل
-      const { data: ordersData, error: ordersError } =
-        await supabase
-          .from("orders")
-          .select("*")
-          .eq("customer_id", user.id)
-          .order("created_at", { ascending: false });
-
-      if (ordersError) throw ordersError;
-
-      const allOrders = ordersData || [];
-
-      // 2. استخراج أرقام المنتجات
-      const productIds = [
-        ...new Set(
-          allOrders.flatMap((order) =>
-            (order.items || []).map((item) => item.id)
-          )
-        ),
-      ];
-
-      // 3. جلب المورد الخاص بكل منتج
-      let productsMap = {};
-
-      if (productIds.length > 0) {
-        const { data: productsData, error: productsError } =
+        const { data: ordersData, error: ordersError } =
           await supabase
-            .from("products")
-            .select("id, supplier_id")
-            .in("id", productIds);
+            .from("orders")
+            .select("*")
+            .eq("customer_id", user.id)
+            .order("created_at", { ascending: false });
 
-        if (productsError) throw productsError;
+        if (ordersError) throw ordersError;
 
-        (productsData || []).forEach((product) => {
-          productsMap[String(product.id)] = product.supplier_id;
-        });
-      }
+        const allOrders = ordersData || [];
 
-      // 4. جلب حالات الطلبات
-      const orderIds = allOrders.map((order) => order.id);
-      let statuses = [];
+        const productIds = [
+          ...new Set(
+            allOrders.flatMap((order) =>
+              (order.items || []).map((item) => item.id)
+            )
+          ),
+        ];
 
-      if (orderIds.length > 0) {
-        const { data: statusData, error: statusError } =
-          await supabase
-            .from("supplier_order_status")
-            .select("order_id, supplier_id, status")
-            .in("order_id", orderIds);
+        let productsMap = {};
 
-        if (statusError) throw statusError;
+        if (productIds.length > 0) {
+          const { data: productsData, error: productsError } =
+            await supabase
+              .from("products")
+              .select("id, supplier_id")
+              .in("id", productIds);
 
-        statuses = statusData || [];
-      }
+          if (productsError) throw productsError;
 
-      // 5. ربط كل منتج بحالة المورد الخاص به
-      const ordersWithStatuses = allOrders.map((order) => {
-        const items = (order.items || []).map((item) => {
-          const supplierId = productsMap[String(item.id)];
+          (productsData || []).forEach((product) => {
+            productsMap[String(product.id)] = product.supplier_id;
+          });
+        }
 
-          const productStatus = statuses.find(
-            (status) =>
-              String(status.order_id) === String(order.id) &&
-              String(status.supplier_id) === String(supplierId)
-          );
+        const orderIds = allOrders.map((order) => order.id);
+        let statuses = [];
+
+        if (orderIds.length > 0) {
+          const { data: statusData, error: statusError } =
+            await supabase
+              .from("supplier_order_status")
+              .select("order_id, supplier_id, status")
+              .in("order_id", orderIds);
+
+          if (statusError) throw statusError;
+
+          statuses = statusData || [];
+        }
+
+        const ordersWithStatuses = allOrders.map((order) => {
+          const items = (order.items || []).map((item) => {
+            const supplierId = productsMap[String(item.id)];
+
+            const productStatus = statuses.find(
+              (status) =>
+                String(status.order_id) === String(order.id) &&
+                String(status.supplier_id) === String(supplierId)
+            );
+
+            return {
+              ...item,
+              status: productStatus?.status || "Pending",
+            };
+          });
 
           return {
-            ...item,
-            status: productStatus?.status || "Pending",
+            ...order,
+            items,
           };
         });
 
-        return {
-          ...order,
-          items,
-        };
-      });
+        setOrders(ordersWithStatuses);
+      } catch (err) {
+        console.error("Fetch orders error:", err);
+        setError(
+          isAr
+            ? "حدث خطأ أثناء تحميل الطلبات. حاولي مرة أخرى."
+            : "An error occurred while loading your orders. Please try again."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
 
-      setOrders(ordersWithStatuses);
-    } catch (err) {
-      console.error("Fetch orders error:", err);
-      setError("حدث خطأ أثناء تحميل الطلبات. حاولي مرة أخرى.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  fetchOrders();
-}, [currentUser]);
-
-   
+    fetchOrders();
+  }, [currentUser, isAr]);
 
   const handleDeleteOrder = async (orderId) => {
     const order = orders.find(
@@ -140,12 +138,18 @@ useEffect(() => {
       order.items.every((item) => item.status === "Pending");
 
     if (!canDelete) {
-      alert("لا يمكن حذف الطلب بعد بدء تجهيزه.");
+      alert(
+        isAr
+          ? "لا يمكن حذف الطلب بعد بدء تجهيزه."
+          : "You cannot delete an order after processing has started."
+      );
       return;
     }
 
     const confirmed = window.confirm(
-      "هل أنتِ متأكدة من حذف هذا الطلب؟"
+      isAr
+        ? "هل أنتِ متأكدة من حذف هذا الطلب؟"
+        : "Are you sure you want to delete this order?"
     );
 
     if (!confirmed) return;
@@ -176,7 +180,9 @@ useEffect(() => {
 
       if (!data || data.length === 0) {
         throw new Error(
-          "لم يتم حذف الطلب. قد تكون حالته تغيرت أو لا تملكين صلاحية حذفه."
+          isAr
+            ? "لم يتم حذف الطلب. قد تكون حالته تغيرت أو لا تملكين صلاحية حذفه."
+            : "The order could not be deleted. Its status may have changed or you may not have permission."
         );
       }
 
@@ -186,75 +192,84 @@ useEffect(() => {
         )
       );
 
-      alert("تم حذف الطلب بنجاح");
+      alert(isAr ? "تم حذف الطلب بنجاح" : "Order deleted successfully");
     } catch (err) {
       console.error("Delete order error:", err);
-      alert(err.message || "حدث خطأ أثناء حذف الطلب");
+      alert(
+        err.message ||
+          (isAr
+            ? "حدث خطأ أثناء حذف الطلب"
+            : "An error occurred while deleting the order")
+      );
     } finally {
       setDeletingId(null);
     }
   };
 
-  if (!currentUser || currentUser.role !== "customer") {
+  if (loading) {
     return (
-      <div className="my-orders-page">
-        <h2>يجب تسجيل الدخول كعميل</h2>
-        <button onClick={() => navigate("/login")}>
-          تسجيل الدخول
+      <div className="empty-orders">
+        <h3>{isAr ? "جاري تحميل طلباتك..." : "Loading your orders..."}</h3>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="empty-orders">
+        <h3>{error}</h3>
+        <button onClick={() => window.location.reload()}>
+          {isAr ? "إعادة المحاولة" : "Try Again"}
         </button>
       </div>
     );
   }
 
   return (
-    <div className="my-orders-page">
-      <header className="orders-header">
-        <h1>♻ صرفها | طلباتي</h1>
+    <div className="my-orders-page" dir={isAr ? "rtl" : "ltr"}>
+      <div className="orders-content">
+        <h1>{isAr ? "طلباتي السابقة" : "My Previous Orders"}</h1>
 
-        <button onClick={() => navigate("/customer-dashboard")}>
-          العودة لحسابي
-        </button>
-      </header>
+        {orders.length === 0 ? (
+          <div className="empty-orders">
+            <h3>
+              {isAr ? "لا توجد طلبات حتى الآن" : "No orders yet"}
+            </h3>
 
-      <main className="orders-content">
-        <h2>طلباتي السابقة</h2>
-
-        {loading ? (
-          <div className="empty-orders">
-            <h3>جاري تحميل طلباتك...</h3>
-          </div>
-        ) : error ? (
-          <div className="empty-orders">
-            <h3>{error}</h3>
-            <button onClick={() => window.location.reload()}>
-              إعادة المحاولة
-            </button>
-          </div>
-        ) : orders.length === 0 ? (
-          <div className="empty-orders">
-            <h3>لا توجد طلبات حتى الآن</h3>
             <button onClick={() => navigate("/")}>
-              تصفح المنتجات
+              {isAr ? "تصفح المنتجات" : "Browse Products"}
             </button>
           </div>
         ) : (
           orders.map((order) => (
             <div className="order-card" key={order.id}>
               <div className="order-top">
-                <strong>رقم الطلب: #{order.id}</strong>
+                <strong>
+                  {isAr ? "رقم الطلب:" : "Order ID:"} #{order.id}
+                </strong>
               </div>
 
               <p>
-                تاريخ الطلب:{" "}
-                {new Date(order.created_at).toLocaleString("ar-EG")}
+                {isAr ? "تاريخ الطلب:" : "Order Date:"}{" "}
+                {new Date(order.created_at).toLocaleString(
+                  isAr ? "ar-EG" : "en-US"
+                )}
               </p>
 
-              <p>الاسم: {order.customer_name}</p>
-              <p>رقم الهاتف: {order.phone}</p>
-              <p>العنوان: {order.address}</p>
+              <p>
+                {isAr ? "الاسم:" : "Name:"} {order.customer_name}
+              </p>
+
+              <p>
+                {isAr ? "رقم الهاتف:" : "Phone:"} {order.phone}
+              </p>
+
+              <p>
+                {isAr ? "العنوان:" : "Address:"} {order.address}
+              </p>
 
               <div className="order-products">
-                <h4>المنتجات:</h4>
+                <h4>{isAr ? "المنتجات:" : "Products:"}</h4>
 
                 {order.items.map((item, index) => (
                   <div
@@ -262,32 +277,38 @@ useEffect(() => {
                     key={`${item.id}-${index}`}
                   >
                     <div>
-                      <span>{item.name_ar || item.name}</span>
+                      <span>{isAr ? item.name_ar || item.name : item.name}</span>
 
                       <p className="order-status">
-                        الحالة:{" "}
+                        {isAr ? "الحالة:" : "Status:"}{" "}
                         {statusLabels[item.status] || item.status}
                       </p>
                     </div>
 
                     <span>
                       {item.quantity || 1} ×{" "}
-                      {Number(item.price).toLocaleString("en-US")} جنيه
+                      {Number(item.price).toLocaleString("en-US")}{" "}
+                      {isAr ? "جنيه" : "EGP"}
                     </span>
                   </div>
                 ))}
               </div>
 
               <p>
-                طريقة الدفع:{" "}
+                {isAr ? "طريقة الدفع:" : "Payment Method:"}{" "}
                 {order.payment_method === "cod"
-                  ? "الدفع عند الاستلام"
-                  : "بطاقة تجريبية"}
+                  ? isAr
+                    ? "الدفع عند الاستلام"
+                    : "Cash on Delivery"
+                  : isAr
+                    ? "بطاقة تجريبية"
+                    : "Test Card"}
               </p>
 
               <h3>
-                الإجمالي:{" "}
-                {Number(order.total).toLocaleString("en-US")} جنيه
+                {isAr ? "الإجمالي:" : "Total:"}{" "}
+                {Number(order.total).toLocaleString("en-US")}{" "}
+                {isAr ? "جنيه" : "EGP"}
               </h3>
 
               {order.status === "Pending" &&
@@ -301,14 +322,18 @@ useEffect(() => {
                     onClick={() => handleDeleteOrder(order.id)}
                   >
                     {deletingId === order.id
-                      ? "جاري الحذف..."
-                      : "حذف الطلب"}
+                      ? isAr
+                        ? "جاري الحذف..."
+                        : "Deleting..."
+                      : isAr
+                        ? "حذف الطلب"
+                        : "Delete Order"}
                   </button>
                 )}
             </div>
           ))
         )}
-      </main>
+      </div>
     </div>
   );
 }

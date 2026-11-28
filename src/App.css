@@ -1478,3 +1478,131 @@ footer p {
     padding: 22px 18px;
   }
 }
+
+/* ABOUT - MISSION & VISION */
+.about-mission-vision {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 1000px;
+  margin: 45px auto 75px;
+  padding: 0 9%;
+}
+
+.about-info-card {
+  background: #f6f7f1;
+  border: 1px solid #e1e9dc;
+  border-radius: 20px;
+  padding: 32px 25px;
+  text-align: center;
+  transition: 0.3s ease;
+}
+
+.about-info-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px #163d2d12;
+}
+
+.about-info-card h3 {
+  color: #174b35;
+  font-size: 21px;
+  font-weight: 800;
+  margin: 0 0 12px;
+}
+
+.about-info-card p {
+  color: #52675b;
+  font-size: 15px;
+  line-height: 2;
+  margin: 0;
+}
+
+/* WHY CHOOSE SARRAFHA */
+.about-why {
+  padding: 65px 9% 85px;
+  background: #f6f7f1;
+  text-align: center;
+}
+
+.about-why h2,
+.about-contact h2 {
+  color: #174b35;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 800;
+  margin: 12px auto 0;
+  line-height: 1.7;
+}
+
+.about-why .about-features {
+  margin-top: 35px;
+}
+
+/* CONTACT */
+.about-contact {
+  padding: 80px 9%;
+  background: #ffffff;
+  text-align: center;
+}
+
+.about-contact > p {
+  color: #52675b;
+  font-size: 15px;
+  line-height: 2;
+  max-width: 650px;
+  margin: 15px auto 25px;
+}
+
+.about-contact-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 28px;
+  background: #174b35;
+  color: #ffffff;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+  transition: 0.3s ease;
+}
+
+.about-contact-button:hover {
+  background: #91d65a;
+  color: #103c2d;
+  transform: translateY(-3px);
+}
+
+.about-contact .about-contact-email {
+  margin: 14px auto 0;
+  color: #174b35;
+  font-size: 14px;
+  font-weight: 600;
+  direction: ltr;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .about-mission-vision {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin: 30px auto 50px;
+    padding: 0 6%;
+  }
+
+  .about-info-card {
+    padding: 25px 20px;
+  }
+
+  .about-why {
+    padding: 50px 6% 60px;
+  }
+
+  .about-contact {
+    padding: 60px 6%;
+  }
+
+  .about-contact-button {
+    padding: 13px 20px;
+    font-size: 14px;
+  }
+}

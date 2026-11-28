@@ -2,6 +2,7 @@
 
 
 
+
 import Signup from "./pages/Signup";
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
@@ -16,6 +17,9 @@ import Checkout from "./pages/Checkout";
 import MyOrders from "./pages/MyOrders";
 import SupplierLayout from "./SupplierLayout";
 import { supabase, testSupabaseConnection } from "./supabase";
+import CustomerLayout from "./CustomerLayout";
+import ChatBot from "./ChatBot";
+
 
 
 const products = [
@@ -690,69 +694,133 @@ getProductImageSrc(selectedProduct.image)
   </div>
 )}
 
-        <section className="about-section" id="about">
-          <span className="eyebrow">{isAr ? "رسالتنا" : "OUR MISSION"}</span>
-          <h2>{isAr ? "معاً نحو عالم أقل هدراً" : "Together Towards a World with Less Waste"}</h2>
-          <p>
-            {isAr
-              ? "صرفها بتربط الموردين بالعملاء لتحويل المنتجات الفائضة إلى فرص مفيدة للطرفين."
-              : "Sarrafha connects suppliers with customers, turning surplus products into valuable opportunities for everyone."}
-          </p>
-        </section>
-        <div className="about-features">
 
-  <div className="about-feature-card">
-    <span className="about-feature-icon">♻️</span>
-    <h3>{isAr ? "تقليل الهدر" : "Reduce Waste"}</h3>
+<section className="about-section" id="about">
+  <span className="eyebrow">
+    {isAr ? "عن صرفها" : "ABOUT SARRAFHA"}
+  </span>
+
+  <h2>
+    {isAr ? "معاً نحو عالم أقل هدراً" : "Together Towards a World with Less Waste"}
+  </h2>
+
+  <p>
+    {isAr
+      ? "صرفها منصة بتربط الموردين بالعملاء، وبتحول المنتجات الفائضة إلى فرص مفيدة للطرفين، من خلال توفير منتجات بأسعار مناسبة وتقليل الهدر."
+      : "Sarrafha is a platform that connects suppliers with customers, turning surplus products into valuable opportunities through affordable prices and waste reduction."}
+  </p>
+</section>
+
+<section className="about-mission-vision">
+  <div className="about-info-card">
+    <span className="about-feature-icon">🎯</span>
+    <h3>{isAr ? "رسالتنا" : "Our Mission"}</h3>
     <p>
       {isAr
-        ? "نساعد في تقليل المنتجات المهدرة والاستفادة منها."
-        : "We help reduce wasted products and make better use of them."}
+        ? "نهدف إلى تقليل هدر المنتجات من خلال ربط الموردين بالعملاء، وتوفير فرص بيع وشراء بأسعار مناسبة."
+        : "Our mission is to reduce product waste by connecting suppliers with customers and creating affordable buying and selling opportunities."}
     </p>
   </div>
 
-  <div className="about-feature-card">
-    <span className="about-feature-icon">💰</span>
-    <h3>{isAr ? "توفير المال" : "Save Money"}</h3>
+  <div className="about-info-card">
+    <span className="about-feature-icon">🌍</span>
+    <h3>{isAr ? "رؤيتنا" : "Our Vision"}</h3>
     <p>
       {isAr
-        ? "نوفر منتجات بأسعار أقل تناسب احتياجات العملاء."
-        : "We offer products at lower prices for customers."}
+        ? "نسعى إلى مستقبل أكثر استدامة، تصبح فيه المنتجات الفائضة فرصة للاستفادة بدلاً من أن تكون مصدراً للهدر."
+        : "We envision a more sustainable future where surplus products become opportunities for reuse instead of sources of waste."}
     </p>
   </div>
+</section>
 
-  <div className="about-feature-card">
-    <span className="about-feature-icon">🤝</span>
-    <h3>{isAr ? "دعم الموردين" : "Support Suppliers"}</h3>
-    <p>
-      {isAr
-        ? "نساعد الموردين على بيع منتجاتهم وتقليل خسائرهم."
-        : "We help suppliers sell their products and reduce losses."}
-    </p>
+<section className="about-why">
+  <span className="eyebrow">
+    {isAr ? "لماذا تختار صرفها؟" : "WHY CHOOSE SARRAFHA"}
+  </span>
+
+  <h2>
+    {isAr ? "قيمة أكبر للجميع" : "More Value for Everyone"}
+  </h2>
+
+  <div className="about-features">
+    <div className="about-feature-card">
+      <span className="about-feature-icon">♻️</span>
+      <h3>{isAr ? "تقليل الهدر" : "Reduce Waste"}</h3>
+      <p>
+        {isAr
+          ? "نساعد على الاستفادة من المنتجات الفائضة بدلاً من التخلص منها."
+          : "We help make use of surplus products instead of letting them go to waste."}
+      </p>
+    </div>
+
+    <div className="about-feature-card">
+      <span className="about-feature-icon">💰</span>
+      <h3>{isAr ? "توفير المال" : "Save Money"}</h3>
+      <p>
+        {isAr
+          ? "نوفر للعملاء منتجات بأسعار أقل ومناسبة لميزانيتهم."
+          : "We offer customers products at lower prices that fit their budgets."}
+      </p>
+    </div>
+
+    <div className="about-feature-card">
+      <span className="about-feature-icon">🤝</span>
+      <h3>{isAr ? "دعم الموردين" : "Support Suppliers"}</h3>
+      <p>
+        {isAr
+          ? "نساعد الموردين على بيع منتجاتهم وتقليل خسائرهم."
+          : "We help suppliers sell their products and reduce losses."}
+      </p>
+    </div>
   </div>
+</section>
+
+<section className="about-contact">
+  <span className="eyebrow">
+    {isAr ? "تواصل معنا" : "GET IN TOUCH"}
+  </span>
+  <h2>{isAr ? "نحن هنا لمساعدتك" : "We're Here to Help"}</h2>
+  <p>
+    {isAr
+      ? "لو عندك أي سؤال أو استفسار، تواصل معنا عبر البريد الإلكتروني."
+      : "If you have any questions, feel free to contact us by email."}
+  </p>
+  <a
+    href="mailto:sarrafhasupport@gmail.com"
+    className="about-contact-button"
+  >
+    {isAr ? "راسلنا" : "Contact Us"}
+  </a>
+  <p className="about-contact-email">sarrafhasupport@gmail.com</p>
+</section>
+</main>
+
+<footer>
+  <div className="brand footer-brand">
+    <span className="brand-icon">♻</span>
+    <span><strong>صرفها</strong><small>Sarrafha</small></span>
+  </div>
+  <p>© 2026 Sarrafha. {isAr ? "جميع الحقوق محفوظة." : "All rights reserved."}</p>
+</footer>
+
+<ChatBot
+  products={allProducts}
+  isAr={isAr}
+  setCart={setCart}
+/>
 
 </div>
-      </main>
-
-      <footer>
-        <div className="brand footer-brand">
-          <span className="brand-icon">♻</span>
-          <span><strong>صرفها</strong><small>Sarrafha</small></span>
-        </div>
-        <p>© 2026 Sarrafha. {isAr ? "جميع الحقوق محفوظة." : "All rights reserved."}</p>
-      </footer>
-    </div>
   );
 }
 
-
 function App() {
   useEffect(() => {
-  testSupabaseConnection();
-}, []);
-const [authLoading, setAuthLoading] = useState(true);
+    testSupabaseConnection();
+  }, []);
 
-const [currentUser, setCurrentUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState(null);
+
 useEffect(() => {
   let isMounted = true;
 
@@ -870,19 +938,29 @@ useEffect(() => {
     element={<AddProduct />}
   />
 </Route>
-        <Route
-  path="/customer-dashboard"
-  element={<CustomerDashboard currentUser={currentUser} />}
-/>
+
+<Route
+  element={
+    <CustomerLayout
+      currentUser={currentUser}
+      onLogout={() => setCurrentUser(null)}
+    />
+  }
+>
+  <Route
+    path="/customer-dashboard"
+    element={<CustomerDashboard currentUser={currentUser} />}
+  />
+
+  <Route
+    path="/my-orders"
+    element={<MyOrders currentUser={currentUser} />}
+  />
+</Route>
 
 <Route
   path="/checkout"
   element={<Checkout cart={cart} setCart={setCart} />}
-/>
-
-<Route
-  path="/my-orders"
-  element={<MyOrders currentUser={currentUser} />}
 />
 
            </Routes>
