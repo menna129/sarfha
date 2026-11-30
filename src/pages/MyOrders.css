@@ -55,11 +55,14 @@
 }
 
 .order-status {
+  display: inline-block;
+  width: fit-content;
   background: #fff1d6;
   color: #946200;
-  padding: 7px 13px;
+  padding: 6px 12px;
   border-radius: 20px;
   font-size: 13px;
+  margin: 8px 0;
 }
 
 .order-products {
@@ -108,4 +111,302 @@
 .delete-order-btn:hover {
   background-color: #b02a37;
   transform: translateY(-2px);
+}
+
+
+.order-product {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 0;
+}
+
+.order-product-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.order-product-price {
+  white-space: nowrap;
+  font-weight: bold;
+  color: #103c2d;
+}
+
+.order-progress {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0;
+  margin-top: 22px;
+  max-width: 520px;
+  direction: rtl;
+}
+
+.progress-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  position: relative;
+  text-align: center;
+  color: #64756b;
+  font-family: "Cairo", sans-serif;
+}
+
+/* الخط الواصل بين المراحل */
+.progress-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: calc(50% + 9px);
+  width: calc(100% - 18px);
+  height: 3px;
+  background: #dce5d9;
+  z-index: 0;
+}
+
+.progress-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #e5e9e2;
+  border: 2px solid #e5e9e2;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.progress-step.completed {
+  color: #103c2d;
+  font-weight: 700;
+}
+
+.progress-step.completed .progress-dot {
+  background: #91d65a;
+  border-color: #91d65a;
+}
+
+.progress-step.connector-completed::after {
+  background: #91d65a;
+}
+
+.progress-step small {
+  font-family: "Cairo", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .progress-step small {
+    font-size: 10px;
+  }
+}
+
+
+@media (max-width: 600px) {
+  .order-product {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .order-product-price {
+    white-space: normal;
+  }
+
+  .order-progress {
+    width: 100%;
+  }
+
+  .progress-step small {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 600px) {
+  .order-product {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .order-product-price {
+    white-space: normal;
+  }
+
+  .order-progress {
+    gap: 3px;
+  }
+
+  .progress-step small {
+    font-size: 9px;
+  }
+}
+.progress-step.connector-completed::after {
+  background: #91d65a;
+}
+/* تحسين وضوح بيانات الطلب */
+.order-card {
+  font-family: "Cairo", sans-serif;
+  line-height: 1.8;
+}
+
+.order-product {
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.order-product-info {
+  flex: 1;
+}
+
+.order-product-info > span {
+  color: #173d30;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.order-product .order-status {
+  display: inline-block;
+  color: #946200;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 8px 0;
+}
+
+.order-product > span {
+  color: #103c2d;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* تحسين خط مراحل الطلب */
+.order-progress {
+  margin-top: 22px;
+  max-width: 560px;
+  gap: 8px;
+}
+
+.progress-step {
+  color: #777;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.progress-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: calc(50% + 9px);
+  width: calc(100% - 18px);
+  height: 3px;
+  background: #dfe5dc;
+  z-index: 0;
+}
+
+.progress-step.completed {
+  color: #103c2d;
+}
+
+.progress-step.completed .progress-dot {
+  background: #91d65a;
+  border-color: #91d65a;
+}
+
+.progress-step small {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .order-product {
+    flex-direction: column;
+  }
+
+  .order-progress {
+    gap: 4px;
+  }
+
+  .progress-step small {
+    font-size: 10px;
+  }
+}
+.progress-step {
+  color: #555 !important;
+}
+
+.progress-step.completed {
+  color: #103c2d !important;
+}
+
+.progress-step small {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: inherit !important;
+}
+
+.progress-step:not(.completed) .progress-dot {
+  background: #cbd5c8;
+  border-color: #cbd5c8;
+}
+
+.order-progress {
+  margin-top: 12px;
+}
+
+.progress-step:not(:last-child)::after {
+  background: #cbd5c8;
+}
+/* Connected order progress line */
+.order-progress {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  direction: rtl;
+  gap: 0;
+}
+
+.progress-step {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 1;
+}
+
+.progress-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: calc(50% + 7.5px);
+  left: auto !important;
+  width: calc(100% - 15px);
+  height: 3px;
+  background: #cbd5c8;
+  z-index: -1;
+}
+
+.progress-dot {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #cbd5c8;
+  border: 2px solid #cbd5c8;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.progress-step.completed .progress-dot {
+  background: #91d65a;
+  border-color: #91d65a;
+}
+
+.progress-step.connector-completed::after {
+  background: #91d65a;
 }

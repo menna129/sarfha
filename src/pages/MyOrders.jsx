@@ -6,6 +6,19 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { supabase } from "../supabase";
 import "./MyOrders.css";
 
+const getStatusStep = (status) => {
+  switch (status) {
+    case "Pending":
+      return 1;
+    case "Processing":
+      return 2;
+    case "Delivered":
+      return 3;
+    default:
+      return 0;
+  }
+};
+
 function MyOrders({ currentUser }) {
   const navigate = useNavigate();
   const { isAr } = useOutletContext();
@@ -88,6 +101,9 @@ function MyOrders({ currentUser }) {
           if (statusError) throw statusError;
 
           statuses = statusData || [];
+          console.log("Statuses:", statuses);
+console.log("Products Map:", productsMap);
+console.log("Orders:", allOrders);
         }
 
         const ordersWithStatuses = allOrders.map((order) => {
@@ -268,68 +284,54 @@ function MyOrders({ currentUser }) {
                 {isAr ? "العنوان:" : "Address:"} {order.address}
               </p>
 
-              <div className="order-products">
-                <h4>{isAr ? "المنتجات:" : "Products:"}</h4>
+<div className="order-products">
+  <h4>{isAr ? "المنتجات:" : "Products:"}</h4>
 
-                {order.items.map((item, index) => (
-                  <div
-                    className="order-product"
-                    key={`${item.id}-${index}`}
-                  >
-                    <div>
-                      <span>{isAr ? item.name_ar || item.name : item.name}</span>
+  {order.items.map((item, index) => (
+    <div className="order-product" key={`${item.id}-${index}`}>
+      <div className="order-product-info">
+        <span>
+          {isAr ? item.name_ar || item.name : item.name}
+        </span>
 
-                      <p className="order-status">
-                        {isAr ? "الحالة:" : "Status:"}{" "}
-                        {statusLabels[item.status] || item.status}
-                      </p>
-                    </div>
+        <p className="order-status">
+          {isAr ? "الحالة:" : "Status:"}{" "}
+          {statusLabels[item.status] || item.status}
+        </p>
 
-                    <span>
-                      {item.quantity || 1} ×{" "}
-                      {Number(item.price).toLocaleString("en-US")}{" "}
-                      {isAr ? "جنيه" : "EGP"}
-                    </span>
-                  </div>
-                ))}
-              </div>
+        <div className="order-progress">
+          {[
+            { step: 1, ar: "قيد المراجعة", en: "Pending" },
+            { step: 2, ar: "جاري التجهيز", en: "Processing" },
+            { step: 3, ar: "تم التسليم", en: "Delivered" },
+          ].map((stage) => (
+            <div
+              key={stage.step}
+              className={`progress-step ${
+  getStatusStep(item.status) >= stage.step
+    ? "completed"
+    : ""
+} ${
+  getStatusStep(item.status) > stage.step
+    ? "connector-completed"
+    : ""
+}`}
+            >
+              <span className="progress-dot"></span>
+              <small>{isAr ? stage.ar : stage.en}</small>
+            </div>
+          ))}
+        </div>
+      </div>
 
-              <p>
-                {isAr ? "طريقة الدفع:" : "Payment Method:"}{" "}
-                {order.payment_method === "cod"
-                  ? isAr
-                    ? "الدفع عند الاستلام"
-                    : "Cash on Delivery"
-                  : isAr
-                    ? "بطاقة تجريبية"
-                    : "Test Card"}
-              </p>
-
-              <h3>
-                {isAr ? "الإجمالي:" : "Total:"}{" "}
-                {Number(order.total).toLocaleString("en-US")}{" "}
-                {isAr ? "جنيه" : "EGP"}
-              </h3>
-
-              {order.status === "Pending" &&
-                order.items.every(
-                  (item) => item.status === "Pending"
-                ) && (
-                  <button
-                    type="button"
-                    className="delete-order-btn"
-                    disabled={deletingId === order.id}
-                    onClick={() => handleDeleteOrder(order.id)}
-                  >
-                    {deletingId === order.id
-                      ? isAr
-                        ? "جاري الحذف..."
-                        : "Deleting..."
-                      : isAr
-                        ? "حذف الطلب"
-                        : "Delete Order"}
-                  </button>
-                )}
+      <span className="order-product-price">
+        {item.quantity || 1} ×{" "}
+        {Number(item.price).toLocaleString("en-US")}{" "}
+        {isAr ? "جنيه" : "EGP"}
+      </span>
+    </div>
+  ))}
+</div>
             </div>
           ))
         )}

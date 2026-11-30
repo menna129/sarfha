@@ -1,8 +1,6 @@
 
 
 
-
-
 import Signup from "./pages/Signup";
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
@@ -282,12 +280,13 @@ const allProducts =
 
   const [lang, setLang] = useState("ar");
   const [category, setCategory] = useState("All");
+  const [searchTerm, setSearchTerm] = useState("");
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [showCart, setShowCart] = useState(false);
 
 
 const isAr = lang === "ar";
-const filteredProducts =
+const categoryProducts =
   category === "All"
     ? allProducts
     : category === "Beauty"
@@ -298,9 +297,41 @@ const filteredProducts =
     ? allProducts.filter(
         (p) => p.category === "Beauty" && p.subcategory === "BeautyDevices"
       )
-      : category === "Kids"
+    : category === "Kids"
     ? allProducts.filter((p) => p.category?.trim() === "Kids")
     : allProducts.filter((p) => p.category === category);
+
+const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
+const filteredProducts = categoryProducts.filter((product) =>
+  [product.name, product.ar, product.category, product.categoryAr]
+    .filter(Boolean)
+    .some((value) => value.toLocaleLowerCase().includes(normalizedSearch))
+);
+
+const productCategoryOrder = ["Food", "Electronics", "Beauty", "Kids"];
+const groupedProducts = productCategoryOrder
+  .map((groupKey) => ({
+    key: groupKey,
+    title: isAr
+      ? ({
+          Food: "قسم المنتجات الغذائية",
+          Electronics: "قسم الأجهزة المنزلية والإلكترونية",
+          Beauty: "قسم مستحضرات التجميل والعناية",
+          Kids: "قسم مستلزمات الأطفال",
+        }[groupKey])
+      : ({
+          Food: "Food Products",
+          Electronics: "Home & Electronics",
+          Beauty: "Beauty & Personal Care",
+          Kids: "Baby & Kids Supplies",
+        }[groupKey]),
+    items: filteredProducts.filter((product) =>
+      groupKey === "BeautyDevices"
+        ? product.category === "Beauty" && product.subcategory === "BeautyDevices"
+        : product.category === groupKey
+    ),
+  }))
+  .filter((group) => group.items.length > 0);
   return (
    <div className={isAr ? "app arabic" : "app english"} dir={isAr ? "rtl" : "ltr"}>
 
@@ -381,6 +412,72 @@ const filteredProducts =
   </div>
 </header>
 
+<section id="mobile-categories" className="mobile-discovery" aria-label={isAr ? "البحث والتصنيفات" : "Search and categories"}>
+  <div className="catalog-welcome">
+    <span className="catalog-welcome-kicker">{isAr ? "تسوّق بذكاء مع صرفها" : "SMARTER SHOPPING WITH SARFHA"}</span>
+    <h1>{isAr ? "كل اللي محتاجاه.. في مكان واحد" : "Everything you need, in one place"}</h1>
+    <p>{isAr ? "اكتشف منتجات متنوعة بأسعار أقل، واختار من عروض بتدي للمنتجات فرصة جديدة." : "Discover a variety of products at better prices and give surplus items a second chance."}</p>
+  </div>
+  <div className="mobile-search-wrap">
+    <span className="mobile-search-icon" aria-hidden="true">⌕</span>
+    <input
+      type="search"
+      value={searchTerm}
+      onChange={(event) => {
+        setSearchTerm(event.target.value);
+        setCategory("All");
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+        }
+      }}
+      placeholder={isAr ? "بتدور على إيه؟" : "What are you looking for?"}
+      aria-label={isAr ? "ابحث عن منتج" : "Search products"}
+    />
+    <button
+      type="button"
+      className="search-camera"
+      aria-label={isAr ? "البحث بالصور غير متاح" : "Image search unavailable"}
+      title={isAr ? "البحث بالصور غير متاح حاليًا" : "Image search is not available yet"}
+      onClick={() => alert(isAr ? "البحث بالصور غير متاح حاليًا" : "Image search is not available yet")}
+    >
+      ▣
+    </button>
+  </div>
+
+  <div className="mobile-category-heading">
+    <h2>{isAr ? "تسوّق حسب القسم" : "Shop by category"}</h2>
+    <button type="button" onClick={() => { setCategory("All"); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>
+      {isAr ? "عرض الكل" : "View all"}
+    </button>
+  </div>
+
+  <div className="mobile-category-grid">
+    {[
+      { value: "Electronics", icon: "📱", ar: "الإلكترونيات", en: "Electronics" },
+      { value: "Food", icon: "🥐", ar: "الأغذية", en: "Food" },
+      { value: "Beauty", icon: "🧴", ar: "لوازم الجمال", en: "Beauty & Care" },
+      { value: "Kids", icon: "🧸", ar: "الأطفال", en: "Kids" },
+      { value: "BeautyDevices", icon: "💆", ar: "أجهزة التجميل", en: "Beauty Devices" },
+      { value: "All", icon: "🏠", ar: "المنزل والمطبخ", en: "Home & Kitchen" },
+    ].map((item) => (
+      <button
+        type="button"
+        className={`mobile-category-card ${category === item.value ? "selected" : ""}`}
+        key={item.value}
+        onClick={() => {
+          setCategory(item.value);
+          setSearchTerm("");
+          document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+        }}
+      >
+        <span className="mobile-category-art" aria-hidden="true">{item.icon}</span>
+        <strong>{isAr ? item.ar : item.en}</strong>
+      </button>
+    ))}
+  </div>
+</section>
 
   {showCart && (
     <div className="modal-overlay">
@@ -530,9 +627,19 @@ const filteredProducts =
         <section className="products-section" id="products">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">{isAr ? "تسوق بذكاء" : "SHOP SMART"}</span>
-              <h2>{isAr ? "اكتشف المنتجات المتاحة" : "Discover Available Products"}</h2>
-              <p>{isAr ? "منتجات مميزة بأسعار أقل قبل ما تضيع الفرصة." : "Quality products at lower prices before the opportunity is gone."}</p>
+              <span className="eyebrow">{isAr ? "اختيارات تستاهل" : "WORTH A LOOK"}</span>
+              <h2>{isAr ? "كتالوج المنتجات حسب الأقسام" : "Product Catalog by Category"}</h2>
+              <p>{isAr ? "اختار القسم المناسب وتصفّح المنتجات المتاحة." : "Choose a category and browse the available products."}</p>
+            </div>
+            <div className="desktop-catalog-search">
+              <span aria-hidden="true">⌕</span>
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(event) => { setSearchTerm(event.target.value); setCategory("All"); }}
+                placeholder={isAr ? "بتدور على إيه؟" : "What are you looking for?"}
+                aria-label={isAr ? "ابحث عن منتج" : "Search products"}
+              />
             </div>
           </div>
 <div className="filters">
@@ -554,8 +661,32 @@ const filteredProducts =
   ))}
 </div>
 
-          <div className="product-grid">
-            {filteredProducts.map((product) => (
+          <div className="browse-sections-heading">
+            <div>
+              <span className="eyebrow">{isAr ? "اكتشف عروض صرفها" : "DISCOVER SARFHA OFFERS"}</span>
+              <h2>{isAr ? "تسوّق حسب القسم" : "Shop by Category"}</h2>
+            </div>
+          </div>
+
+          <div className="product-category-groups">
+            {groupedProducts.map((group) => (
+              <section className="product-category-group" key={group.key}>
+                <div className="product-category-heading">
+                  <h3>{group.title}</h3>
+                  <button
+                    type="button"
+                    className="view-category-products"
+                    onClick={() => {
+                      setCategory(group.key);
+                      setSearchTerm("");
+                      document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                  >
+                    {isAr ? "عرض كل منتجات القسم ←" : "View all category products →"}
+                  </button>
+                </div>
+                <div className="product-grid">
+                  {(category === group.key ? group.items : group.items.slice(0, 3)).map((product) => (
 
 
 
@@ -609,7 +740,13 @@ const filteredProducts =
   </button>
 </div>
               </article>
+                  ))}
+                </div>
+              </section>
             ))}
+            {groupedProducts.length === 0 && (
+              <p className="no-products-message">{isAr ? "مفيش منتجات مطابقة لبحثك حالياً." : "No products match your search right now."}</p>
+            )}
           </div>
         </section>
 
@@ -754,13 +891,10 @@ getProductImageSrc(selectedProduct.image)
 </section>
 
 <section className="about-why">
-  <span className="eyebrow">
-    {isAr ? "لماذا تختار صرفها؟" : "WHY CHOOSE SARRAFHA"}
-  </span>
-
-  <h2>
-    {isAr ? "قيمة أكبر للجميع" : "More Value for Everyone"}
-  </h2>
+  
+<h2>
+  {isAr ? "ليه تختار صرفها؟" : "Why Choose Sarrafha?"}
+</h2>
 
   <div className="about-features">
     <div className="about-feature-card">
@@ -771,8 +905,7 @@ getProductImageSrc(selectedProduct.image)
           ? "نساعد على الاستفادة من المنتجات الفائضة بدلاً من التخلص منها."
           : "We help make use of surplus products instead of letting them go to waste."}
       </p>
-    </div>
-
+        </div>
     <div className="about-feature-card">
       <span className="about-feature-icon">💰</span>
       <h3>{isAr ? "توفير المال" : "Save Money"}</h3>
@@ -799,18 +932,24 @@ getProductImageSrc(selectedProduct.image)
   <span className="eyebrow">
     {isAr ? "تواصل معنا" : "GET IN TOUCH"}
   </span>
-  <h2>{isAr ? "نحن هنا لمساعدتك" : "We're Here to Help"}</h2>
+
+  <h2>
+    {isAr ? "محتاج مساعدة؟" : "Need Help?"}
+  </h2>
+
   <p>
     {isAr
-      ? "لو عندك أي سؤال أو استفسار، تواصل معنا عبر البريد الإلكتروني."
-      : "If you have any questions, feel free to contact us by email."}
+      ? "لو عندك أي سؤال أو استفسار، تواصل معانا عبر البريد الإلكتروني، وفريقنا هيساعدك."
+      : "If you have any questions, contact us by email and our team will be happy to help."}
   </p>
+
   <a
     href="mailto:sarrafhasupport@gmail.com"
     className="about-contact-button"
   >
-    {isAr ? "راسلنا" : "Contact Us"}
+    {isAr ? "تواصل معانا" : "Contact Us"}
   </a>
+
   <p className="about-contact-email">sarrafhasupport@gmail.com</p>
 </section>
 </main>
@@ -822,6 +961,24 @@ getProductImageSrc(selectedProduct.image)
   </div>
   <p>© 2026 Sarrafha. {isAr ? "جميع الحقوق محفوظة." : "All rights reserved."}</p>
 </footer>
+
+<nav className="mobile-bottom-nav" aria-label={isAr ? "التنقل الرئيسي" : "Main navigation"}>
+  <a href="#home" className="bottom-nav-item" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+    <span aria-hidden="true">⌂</span><small>{isAr ? "الرئيسية" : "Home"}</small>
+  </a>
+  <a href="#mobile-categories" className="bottom-nav-item" onClick={(event) => { event.preventDefault(); document.querySelector(".mobile-discovery")?.scrollIntoView({ behavior: "smooth" }); }}>
+    <span aria-hidden="true">▦</span><small>{isAr ? "الفئات" : "Categories"}</small>
+  </a>
+  <a href="#home" className="bottom-nav-item bottom-nav-brand" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Sarrafha">
+    <span aria-hidden="true">♻</span>
+  </a>
+  <Link to={currentUser ? (currentUser.role === "supplier" ? "/supplier-dashboard" : "/customer-dashboard") : "/login"} className="bottom-nav-item bottom-nav-account">
+    <span aria-hidden="true">♙</span><small>{isAr ? "حسابي" : "Account"}</small>
+  </Link>
+  <button type="button" className="bottom-nav-item bottom-nav-cart" onClick={() => setShowCart(true)}>
+    <span aria-hidden="true">🛒<i>{cart.reduce((sum, item) => sum + (item.quantity || 1), 0)}</i></span><small>{isAr ? "السلة" : "Cart"}</small>
+  </button>
+</nav>
 
 <ChatBot
   products={allProducts}
