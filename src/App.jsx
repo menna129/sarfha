@@ -232,6 +232,7 @@ useEffect(() => {
       .from("products")
       .select("*")
       .order("created_at", { ascending: false });
+      
 
     if (error) {
       console.error("Error loading products:", error.message);
@@ -247,10 +248,19 @@ useEffect(() => {
           oldPrice: Number(p.old_price || p.price),
           price: Number(p.price),
           categoryAr:
-            p.category === "Food"
-              ? "منتجات غذائية"
-              : "أجهزة كهربائية",
-          icon: p.category === "Food" ? "🥐" : "🔌",
+  p.category === "Food"
+    ? "منتجات غذائية"
+    : p.category === "Beauty"
+    ? "تجميل وعناية"
+    : "أجهزة كهربائية",
+
+icon:
+  p.category === "Food"
+    ? "🥐"
+    : p.category === "Beauty"
+    ? "💄"
+    : "🔌",
+
           image: p.image || "",
         }));
 
@@ -276,11 +286,20 @@ const allProducts =
   const [showCart, setShowCart] = useState(false);
 
 
-
-  const isAr = lang === "ar";
+const isAr = lang === "ar";
 const filteredProducts =
   category === "All"
     ? allProducts
+    : category === "Beauty"
+    ? allProducts.filter(
+        (p) => p.category === "Beauty" && p.subcategory !== "BeautyDevices"
+      )
+    : category === "BeautyDevices"
+    ? allProducts.filter(
+        (p) => p.category === "Beauty" && p.subcategory === "BeautyDevices"
+      )
+      : category === "Kids"
+    ? allProducts.filter((p) => p.category?.trim() === "Kids")
     : allProducts.filter((p) => p.category === category);
   return (
    <div className={isAr ? "app arabic" : "app english"} dir={isAr ? "rtl" : "ltr"}>
@@ -516,23 +535,24 @@ const filteredProducts =
               <p>{isAr ? "منتجات مميزة بأسعار أقل قبل ما تضيع الفرصة." : "Quality products at lower prices before the opportunity is gone."}</p>
             </div>
           </div>
-
-          <div className="filters">
-            {[
-              ["All", isAr ? "الكل" : "All"],
-              ["Food", isAr ? "الأغذية" : "Food"],
-              ["Electronics", isAr ? "الأجهزة الكهربائية" : "Electronics"],
-              ["Beauty", isAr ? "الجمال والعناية" : "Beauty & Care"],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                className={category === value ? "filter active" : "filter"}
-                onClick={() => setCategory(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+<div className="filters">
+  {[
+    ["All", isAr ? "الكل" : "All"],
+    ["Food", isAr ? "الأغذية" : "Food"],
+    ["Electronics", isAr ? "الأجهزة الكهربائية" : "Electronics"],
+    ["Beauty", isAr ? "الجمال والعناية" : "Beauty & Care"],
+    ["BeautyDevices", isAr ? "أجهزة التجميل" : "Beauty Devices"],
+    ["Kids", isAr ? "مستلزمات الأطفال" : "Baby & Kids Supplies"],
+  ].map(([value, label]) => (
+    <button
+      key={value}
+      className={category === value ? "filter active" : "filter"}
+      onClick={() => setCategory(value)}
+    >
+      {label}
+    </button>
+  ))}
+</div>
 
           <div className="product-grid">
             {filteredProducts.map((product) => (
@@ -826,6 +846,13 @@ useEffect(() => {
 
   const loadUser = async (user) => {
     if (!user) {
+      console.table(
+  (data || []).map((p) => ({
+    name: p.name,
+    category: p.category,
+    supplier_id: p.supplier_id,
+  }))
+);
       if (isMounted) {
         setCurrentUser(null);
         setAuthLoading(false);

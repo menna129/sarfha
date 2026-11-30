@@ -33,14 +33,15 @@ function AddProduct({ isAr = true }) {
   if (!currentUser || currentUser.role !== "supplier") {
     return <Navigate to="/login" replace />;
   }
+const handleChange = (e) => {
+  const { name, value } = e.target;
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
+  setFormData((prev) => ({
+    ...prev,
+    [name]: value,
+    ...(name === "category" ? { subcategory: "" } : {}),
+  }));
+};
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -126,7 +127,11 @@ const productData = {
   name: formData.name.trim(),
   name_ar: formData.ar.trim(),
   category: formData.category,
-  subcategory: formData.subcategory,
+  subcategory:
+  ["Beauty", "Kids"].includes(formData.category)
+    ? formData.subcategory
+    : null,
+  
   old_price: Number(formData.oldPrice),
   price: Number(formData.price),
   discount: `${discount}%`,
@@ -217,10 +222,9 @@ if (!editingProduct?.id) {
             onChange={handleChange}
             required
           />
+<label>{isAr ? "التصنيف" : "Category"}</label>
 
-          <label>{isAr ? "التصنيف" : "Category"}</label>
-          
-          <select
+<select
   name="category"
   value={formData.category}
   onChange={handleChange}
@@ -234,6 +238,9 @@ if (!editingProduct?.id) {
   <option value="Beauty">
     {isAr ? "تجميل وعناية شخصية" : "Beauty & Personal Care"}
   </option>
+  <option value="Kids">
+  {isAr ? "مستلزمات الأطفال" : "Baby & Kids Supplies"}
+</option>
 </select>
 
 {formData.category === "Beauty" && (
@@ -269,9 +276,46 @@ if (!editingProduct?.id) {
       <option value="Perfumes">
         {isAr ? "العطور" : "Perfumes"}
       </option>
+
+      <option value="BeautyDevices">
+        {isAr ? "أجهزة التجميل" : "Beauty Devices"}
+      </option>
     </select>
   </>
 )}
+
+{formData.category === "Kids" && (
+  <>
+    <label>{isAr ? "نوع المنتج" : "Product Type"}</label>
+
+    <select
+      name="subcategory"
+      value={formData.subcategory}
+      onChange={handleChange}
+      required
+    >
+      <option value="">
+        {isAr ? "اختاري نوع المنتج" : "Choose product type"}
+      </option>
+<option value="BabyCare">
+  {isAr ? "العناية بالأطفال" : "Baby Care"}
+</option>
+
+      <option value="ColoringTools">
+        {isAr ? "أدوات الرسم والتلوين" : "Drawing & Coloring Supplies"}
+      </option>
+
+      <option value="KidsToys">
+        {isAr ? "ألعاب الأطفال" : "Kids Toys"}
+      </option>
+
+      <option value="KidsSupplies">
+        {isAr ? "مستلزمات الأطفال" : "Other Kids Supplies"}
+      </option>
+    </select>
+  </>
+)}
+<label>{isAr ? "السعر القديم" : "Original Price"}</label>
           <label>{isAr ? "السعر القديم" : "Original Price"}</label>
           <input
             type="number"
