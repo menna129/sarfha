@@ -843,25 +843,16 @@ function App() {
 
 useEffect(() => {
   let isMounted = true;
-
-  const loadUser = async (user) => {
-    if (!user) {
-      console.table(
-  (data || []).map((p) => ({
-    name: p.name,
-    category: p.category,
-    supplier_id: p.supplier_id,
-  }))
-);
-      if (isMounted) {
-        setCurrentUser(null);
-        setAuthLoading(false);
-      }
-
-      localStorage.removeItem("sarfhaCurrentUser");
-      return;
+const loadUser = async (user) => {
+  if (!user) {
+    if (isMounted) {
+      setCurrentUser(null);
+      setAuthLoading(false);
     }
 
+    localStorage.removeItem("sarfhaCurrentUser");
+    return;
+  }
     const { data: roleData, error } = await supabase
       .from("user_roles")
       .select("role")
