@@ -29,6 +29,7 @@ const [loadingOrders, setLoadingOrders] = useState(true);
 const [orderStatuses, setOrderStatuses] = useState({});
 const [updatingOrder, setUpdatingOrder] = useState(null);
 const [openStatusOrder, setOpenStatusOrder] = useState(null);
+const [salesPeriod, setSalesPeriod] = useState("all");
 
 useEffect(() => {
   const fetchSupplierProducts = async () => {
@@ -112,10 +113,6 @@ setOrderStatuses(statusesMap);
     expiry: "",
   });
 
-
-
-
-
 const handleDelete = async (productId) => {
 
 
@@ -127,8 +124,6 @@ const handleDelete = async (productId) => {
 
   );
 
-
-  
   if (!confirmed) return;
 
   try {
@@ -210,6 +205,238 @@ const handleUpdateOrderStatus = async (orderId, newStatus) => {
     setUpdatingOrder(null);
   }
 };
+
+
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+
+const periodStart = new Date(today);
+
+if (salesPeriod === "today") {
+  // بداية اليوم
+} else if (salesPeriod === "7days") {
+  periodStart.setDate(today.getDate() - 6);
+} else if (salesPeriod === "30days") {
+  periodStart.setDate(today.getDate() - 29);
+}
+
+const filteredDeliveredItems = supplierOrders.filter((item) => {
+  if (orderStatuses[item.order_id] !== "Delivered") {
+    return false;
+  }
+
+  if (salesPeriod === "all") {
+    return true;
+  }
+
+  const orderDate = new Date(item.created_at);
+  return orderDate >= periodStart && orderDate <= new Date();
+});
+
+const totalSales = filteredDeliveredItems.reduce(
+  (total, item) => total + Number(item.item_subtotal || 0),
+  0
+);
+
+const completedOrders = new Set(
+  filteredDeliveredItems.map((item) => item.order_id)
+).size;
+
+const soldQuantity = filteredDeliveredItems.reduce(
+  (total, item) => total + Number(item.item_quantity || 0),
+  0
+);
+
+const averageOrderValue =
+  completedOrders > 0 ? totalSales / completedOrders : 0;
+
+  const previousPeriodItems = (() => {
+  if (salesPeriod === "all") return [];
+
+  const periodDuration =
+    salesPeriod === "today"
+      ? 1
+      : salesPeriod === "7days"
+      ? 7
+      : 30;
+
+  const previousStart = new Date(periodStart);
+  previousStart.setDate(
+    previousStart.getDate() - periodDuration
+  );
+
+  const previousEnd = new Date(periodStart);
+  previousEnd.setMilliseconds(-1);
+
+  return supplierOrders.filter((item) => {
+    if (orderStatuses[item.order_id] !== "Delivered") {
+      return false;
+    }
+
+    const orderDate = new Date(item.created_at);
+
+    return orderDate >= previousStart && orderDate <= previousEnd;
+  });
+})();
+
+const previousSales = previousPeriodItems.reduce(
+  (total, item) => total + Number(item.item_subtotal || 0),
+  0
+);
+
+const salesChange =
+  previousSales > 0
+    ? ((totalSales - previousSales) / previousSales) * 100
+    : null;
+
+const topProducts = Object.values(
+  filteredDeliveredItems.reduce((groups, item) => {
+    const id = item.item_id;
+
+    if (!groups[id]) {
+      groups[id] = {
+        id,
+        name: isAr ? item.item_name_ar : item.item_name,
+        quantity: 0,
+        sales: 0,
+      };
+    }
+
+    groups[id].quantity += Number(item.item_quantity || 0);
+    groups[id].sales += Number(item.item_subtotal || 0);
+
+    return groups;
+  }, {})
+).sort((a, b) => b.quantity - a.quantity);
+
+
+const chartData = (() => {
+  const now = new Date();
+  const buckets = [];
+
+  const getDateKey = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
+  const salesByBucket = {};
+
+  filteredDeliveredItems.forEach((item) => {
+    const date = new Date(item.created_at);
+    let key;
+
+    if (salesPeriod === "today") {
+      key = `${getDateKey(date)}-${date.getHours()}`;
+    } else if (salesPeriod === "all") {
+      key = `${date.getFullYear()}-${date.getMonth()}`;
+    } else {
+      key = getDateKey(date);
+    }
+
+    salesByBucket[key] =
+      (salesByBucket[key] || 0) +
+      Number(item.item_subtotal || 0);
+  });
+
+  if (salesPeriod === "today") {
+    for (let hour = 0; hour <= now.getHours(); hour++) {
+      const key = `${getDateKey(now)}-${hour}`;
+
+      buckets.push({
+        key,
+        label: `${String(hour).padStart(2, "0")}:00`,
+        sales: salesByBucket[key] || 0,
+      });
+    }
+  } else if (salesPeriod === "all") {
+    if (filteredDeliveredItems.length > 0) {
+      const dates = filteredDeliveredItems.map(
+        (item) => new Date(item.created_at)
+      );
+
+      const firstDate = new Date(
+        Math.min(...dates.map((date) => date.getTime()))
+      );
+
+      const currentDate = new Date(
+        firstDate.getFullYear(),
+        firstDate.getMonth(),
+        1
+      );
+
+      while (currentDate <= now) {
+        const key = `${currentDate.getFullYear()}-${currentDate.getMonth()}`;
+
+        buckets.push({
+          key,
+          label: currentDate.toLocaleDateString(
+            isAr ? "ar-EG" : "en-US",
+            { month: "short", year: "numeric" }
+          ),
+          sales: salesByBucket[key] || 0,
+        });
+
+        currentDate.setMonth(currentDate.getMonth() + 1);
+      }
+    }
+  } else if (salesPeriod === "30days") {
+    for (let week = 0; week < 5; week++) {
+      const start = new Date(periodStart);
+      start.setDate(periodStart.getDate() + week * 7);
+
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+
+      if (end > now) {
+        end.setTime(now.getTime());
+      }
+
+      let sales = 0;
+      const current = new Date(start);
+
+      while (current <= end) {
+        sales += salesByBucket[getDateKey(current)] || 0;
+        current.setDate(current.getDate() + 1);
+      }
+
+      const startLabel = start.toLocaleDateString(
+        isAr ? "ar-EG" : "en-US",
+        { day: "numeric", month: "short" }
+      );
+
+      const endLabel = end.toLocaleDateString(
+        isAr ? "ar-EG" : "en-US",
+        { day: "numeric", month: "short" }
+      );
+
+      buckets.push({
+        key: `week-${week}`,
+        label: `${startLabel} - ${endLabel}`,
+        sales,
+      });
+    }
+  } else {
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(periodStart);
+      date.setDate(periodStart.getDate() + i);
+
+      const key = getDateKey(date);
+
+      buckets.push({
+        key,
+        label: date.toLocaleDateString(
+          isAr ? "ar-EG" : "en-US",
+          { day: "numeric", month: "short" }
+        ),
+        sales: salesByBucket[key] || 0,
+      });
+    }
+  }
+
+  return buckets;
+})();
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
@@ -492,6 +719,133 @@ return (
     </section>
   )}
 
+{activeSection === "sales-analytics" && (
+  <section className="supplier-card">
+    <h2>{isAr ? "تحليل المبيعات" : "Sales Analytics"}</h2>
+    <div className="sales-period-filter">
+  {[
+    { value: "all", ar: "كل الوقت", en: "All Time" },
+    { value: "30days", ar: "آخر 30 يوم", en: "Last 30 Days" },
+    { value: "7days", ar: "آخر 7 أيام", en: "Last 7 Days" },
+    { value: "today", ar: "اليوم", en: "Today" },
+  ].map((period) => (
+    <button
+      key={period.value}
+      type="button"
+      className={salesPeriod === period.value ? "active" : ""}
+      onClick={() => setSalesPeriod(period.value)}
+    >
+      {isAr ? period.ar : period.en}
+    </button>
+  ))}
+</div>
+
+
+<div className="sales-chart-card">
+  <h3>
+    {isAr ? "حركة المبيعات" : "Sales Overview"}
+  </h3>
+
+  {totalSales === 0 ? (
+    <p>
+      {isAr
+        ? "لا توجد مبيعات لعرضها في هذه الفترة"
+        : "No sales to display for this period"}
+    </p>
+  ) : (
+
+    <div
+  className="sales-chart"
+  style={{
+    gridTemplateColumns: `repeat(${chartData.length}, minmax(0, 1fr))`,
+  }}
+>
+      {chartData.map((point, index) => {
+        const maxSales = Math.max(
+          ...chartData.map((item) => item.sales),
+          1
+        );
+
+        const height = (point.sales / maxSales) * 100;
+
+        return (
+          <div className="sales-chart-column" key={point.key}>
+            <span className="sales-chart-value">
+              {point.sales > 0 ? point.sales.toFixed(0) : ""}
+            </span>
+
+            <div className="sales-chart-bar-wrapper">
+              <div
+                className="sales-chart-bar"
+                style={{ height: `${height}%` }}
+              />
+            </div>
+           <span className="sales-chart-label">
+  {point.label}
+</span>
+
+          </div>
+        );
+      })}
+    </div>
+  )}
+</div>
+
+<div className="supplier-stats">
+  <div className="stat-card">
+    <h3>{isAr ? "إجمالي المبيعات" : "Total Sales"}</h3>
+    <p>{totalSales.toFixed(2)} EGP</p>
+
+    {salesPeriod !== "all" && (
+      <div className="sales-comparison">
+        <span>
+          {isAr ? "الفترة السابقة: " : "Previous period: "}
+          {previousSales.toFixed(2)} EGP
+        </span>
+
+        {salesChange !== null ? (
+          <span
+            className={
+              salesChange > 0
+                ? "sales-change positive"
+                : salesChange < 0
+                ? "sales-change negative"
+                : "sales-change neutral"
+            }
+          >
+            {salesChange > 0 ? "↑ " : salesChange < 0 ? "↓ " : ""}
+            {Math.abs(salesChange).toFixed(1)}%
+          </span>
+        ) : (
+          <span className="sales-change neutral">
+            {isAr
+              ? "لا توجد مبيعات سابقة للمقارنة"
+              : "No previous sales to compare"}
+          </span>
+        )}
+      </div>
+    )}
+  </div>
+
+  <div className="stat-card">
+    <h3>{isAr ? "الطلبات المكتملة" : "Completed Orders"}</h3>
+    <p>{completedOrders}</p>
+  </div>
+
+  <div className="stat-card">
+    <h3>{isAr ? "متوسط قيمة الطلب" : "Average Order Value"}</h3>
+    <p>{averageOrderValue.toFixed(2)} EGP</p>
+  </div>
+
+  <div className="stat-card">
+    <h3>{isAr ? "المنتجات المباعة" : "Products Sold"}</h3>
+    <p>{soldQuantity}</p>
+  </div>
+</div>
+
+
+  </section>
+)}
   {activeSection === "orders" && (
     <section className="supplier-card">
       <h2>{isAr ? "طلبات العملاء" : "Customer Orders"}</h2>
