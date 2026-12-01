@@ -17,6 +17,13 @@ import SupplierLayout from "./SupplierLayout";
 import { supabase, testSupabaseConnection } from "./supabase";
 import CustomerLayout from "./CustomerLayout";
 import ChatBot from "./ChatBot";
+import {
+  Recycle,
+  Wallet,
+  Handshake,
+  Target,
+  Eye
+} from "lucide-react";
 
 
 
@@ -870,7 +877,6 @@ getProductImageSrc(selectedProduct.image)
 
 <section className="about-mission-vision">
   <div className="about-info-card">
-    <span className="about-feature-icon">🎯</span>
     <h3>{isAr ? "رسالتنا" : "Our Mission"}</h3>
     <p>
       {isAr
@@ -880,7 +886,6 @@ getProductImageSrc(selectedProduct.image)
   </div>
 
   <div className="about-info-card">
-    <span className="about-feature-icon">🌍</span>
     <h3>{isAr ? "رؤيتنا" : "Our Vision"}</h3>
     <p>
       {isAr
@@ -889,44 +894,48 @@ getProductImageSrc(selectedProduct.image)
     </p>
   </div>
 </section>
-
-<section className="about-why">
   
 <h2>
   {isAr ? "ليه تختار صرفها؟" : "Why Choose Sarrafha?"}
 </h2>
 
-  <div className="about-features">
-    <div className="about-feature-card">
-      <span className="about-feature-icon">♻️</span>
-      <h3>{isAr ? "تقليل الهدر" : "Reduce Waste"}</h3>
-      <p>
-        {isAr
-          ? "نساعد على الاستفادة من المنتجات الفائضة بدلاً من التخلص منها."
-          : "We help make use of surplus products instead of letting them go to waste."}
-      </p>
-        </div>
-    <div className="about-feature-card">
-      <span className="about-feature-icon">💰</span>
-      <h3>{isAr ? "توفير المال" : "Save Money"}</h3>
-      <p>
-        {isAr
-          ? "نوفر للعملاء منتجات بأسعار أقل ومناسبة لميزانيتهم."
-          : "We offer customers products at lower prices that fit their budgets."}
-      </p>
-    </div>
-
-    <div className="about-feature-card">
-      <span className="about-feature-icon">🤝</span>
-      <h3>{isAr ? "دعم الموردين" : "Support Suppliers"}</h3>
-      <p>
-        {isAr
-          ? "نساعد الموردين على بيع منتجاتهم وتقليل خسائرهم."
-          : "We help suppliers sell their products and reduce losses."}
-      </p>
-    </div>
+<div className="about-features">
+  <div className="about-feature-card">
+    <span className="about-feature-icon">
+      <Recycle size={28} strokeWidth={1.8} />
+    </span>
+    <h3>{isAr ? "تقليل الهدر" : "Reduce Waste"}</h3>
+    <p>
+      {isAr
+        ? "نساعد على الاستفادة من المنتجات الفائضة بدلاً من التخلص منها."
+        : "We help make use of surplus products instead of letting them go to waste."}
+    </p>
   </div>
-</section>
+
+  <div className="about-feature-card">
+    <span className="about-feature-icon">
+      <Wallet size={28} strokeWidth={1.8} />
+    </span>
+    <h3>{isAr ? "توفير المال" : "Save Money"}</h3>
+    <p>
+      {isAr
+        ? "نوفر للعملاء منتجات بأسعار أقل ومناسبة لميزانيتهم."
+        : "We offer customers products at lower prices that fit their budgets."}
+    </p>
+  </div>
+
+  <div className="about-feature-card">
+    <span className="about-feature-icon">
+      <Handshake size={28} strokeWidth={1.8} />
+    </span>
+    <h3>{isAr ? "دعم الموردين" : "Support Suppliers"}</h3>
+    <p>
+      {isAr
+        ? "نساعد الموردين على بيع منتجاتهم وتقليل خسائرهم."
+        : "We help suppliers sell their products and reduce losses."}
+    </p>
+  </div>
+</div>
 
 <section className="about-contact">
   <span className="eyebrow">

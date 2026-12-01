@@ -1449,35 +1449,10 @@ footer p {
   width: 58px;
   height: 58px;
   background: #e7f1e1;
-  border-radius: 16px;
-  font-size: 28px;
-  margin-bottom: 15px;
-}
-
-.about-feature-card h3 {
   color: #174c35;
-  font-size: 18px;
-  font-weight: 700;
-  margin: 0 0 10px;
-}
-
-.about-feature-card p {
-  color: #52675b;
-  font-size: 14px;
-  line-height: 1.9;
-  margin: 0 auto;
-}
-
-@media (max-width: 768px) {
-  .about-features {
-    grid-template-columns: 1fr;
-    gap: 15px;
-    margin-top: 35px;
-  }
-
-  .about-feature-card {
-    padding: 22px 18px;
-  }
+  border-radius: 50%;
+  margin-bottom: 15px;
+  flex-shrink: 0;
 }
 
 /* ABOUT - MISSION & VISION */
