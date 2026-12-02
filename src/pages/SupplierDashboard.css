@@ -1608,3 +1608,55 @@ width: 100%;
   font-size: 11px;
   font-weight: 600;
 }
+/* Stock Alerts Styling */
+
+.stock-alert-item {
+  border-right: 4px solid #91d65a;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stock-alert-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(16, 60, 45, 0.09);
+}
+
+.stock-alert-low {
+  border-right-color: #e6a23c;
+}
+
+.stock-alert-out {
+  border-right-color: #dc3545;
+}
+
+.stock-alert-expiry {
+  border-right-color: #e6a23c;
+}
+
+.stock-alert-expired {
+  border-right-color: #b42318;
+}
+
+.stock-alert-item button {
+  background: #174c35;
+  color: white;
+}
+
+.stock-alert-item button:hover {
+  background: #103c2d;
+}
+.stock-alert-item button {
+  background: #174c35 !important;
+  color: white !important;
+}
+
+.stock-alert-item button:hover {
+  background: #103c2d !important;
+}
+.my-products-list .my-product-item.stock-alert-item button:last-of-type {
+  background: #174c35 !important;
+  color: white !important;
+}
+
+.my-products-list .my-product-item.stock-alert-item button:last-of-type:hover {
+  background: #103c2d !important;
+}

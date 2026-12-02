@@ -113,10 +113,68 @@ setOrderStatuses(statusesMap);
     expiry: "",
   });
 
+
+const stockAlerts = supplierProducts.flatMap((product) => {
+  const alerts = [];
+  const quantity = Number(product.quantity);
+
+  if (quantity === 0) {
+    alerts.push({
+      id: `${product.id}-out`,
+      type: "out",
+      product,
+    });
+  } else if (quantity > 0 && quantity <= 5) {
+    alerts.push({
+      id: `${product.id}-low`,
+      type: "low",
+      product,
+    });
+  }
+
+  // قراءة تاريخ الصلاحية بصيغة YYYY-MM-DD فقط
+  const expiry = String(product.expiry || "").trim();
+  const match = expiry.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+  if (match) {
+    const [, year, month, day] = match.map(Number);
+    const expiryDate = new Date(year, month - 1, day);
+
+    // التأكد من أن التاريخ صحيح
+    if (
+      expiryDate.getFullYear() === year &&
+      expiryDate.getMonth() === month - 1 &&
+      expiryDate.getDate() === day
+    ) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const daysLeft = Math.round(
+        (expiryDate - today) / (1000 * 60 * 60 * 24)
+      );
+
+      if (daysLeft < 0) {
+        alerts.push({
+          id: `${product.id}-expired`,
+          type: "expired",
+          product,
+          daysLeft,
+        });
+      } else if (daysLeft <= 7) {
+        alerts.push({
+          id: `${product.id}-expiry`,
+          type: "expiry",
+          product,
+          daysLeft,
+        });
+      }
+    }
+  }
+
+  return alerts;
+});
+
 const handleDelete = async (productId) => {
-
-
-
   const confirmed = window.confirm(
     isAr
       ? "هل أنتِ متأكدة من حذف المنتج؟"
@@ -718,6 +776,93 @@ return (
       )}
     </section>
   )}
+
+{activeSection === "stock-alerts" && (
+  <section className="supplier-card">
+    <h2>{isAr ? "تنبيهات المخزون" : "Stock Alerts"}</h2>
+
+    {loadingProducts ? (
+      <p>{isAr ? "جاري تحميل المنتجات..." : "Loading products..."}</p>
+    ) : stockAlerts.length === 0 ? (
+      <p>
+        {isAr
+          ? "ممتاز! لا توجد تنبيهات حالياً"
+          : "Great! No alerts at the moment."}
+      </p>
+    ) : (
+      <>
+        <div className="supplier-stats">
+          <div className="stat-card">
+            <h3>{isAr ? "إجمالي التنبيهات" : "Total Alerts"}</h3>
+            <p>{stockAlerts.length}</p>
+          </div>
+
+          <div className="stat-card">
+            <h3>{isAr ? "نفد المخزون" : "Out of Stock"}</h3>
+            <p>{stockAlerts.filter(a => a.type === "out").length}</p>
+          </div>
+
+          <div className="stat-card">
+            <h3>{isAr ? "مخزون منخفض" : "Low Stock"}</h3>
+            <p>{stockAlerts.filter(a => a.type === "low").length}</p>
+          </div>
+
+          <div className="stat-card">
+            <h3>{isAr ? "تنبيهات الصلاحية" : "Expiry Alerts"}</h3>
+            <p>
+              {stockAlerts.filter(
+                a => ["expiry", "expired"].includes(a.type)
+              ).length}
+            </p>
+          </div>
+        </div>
+
+        <div className="my-products-list">
+          {stockAlerts.map((alert) => (
+            <div
+            
+  className={`my-product-item stock-alert-item stock-alert-${alert.type}`}
+  key={alert.id}
+>
+              <h3>
+                {isAr ? alert.product.ar : alert.product.name}
+              </h3>
+
+              <p>
+                {isAr ? "الكمية المتاحة: " : "Available quantity: "}
+                {alert.product.quantity}
+              </p>
+
+              <p>
+                {alert.type === "out"
+                  ? (isAr ? "نفد المخزون" : "Out of Stock")
+                  : alert.type === "low"
+                  ? (isAr ? "المخزون منخفض" : "Low Stock")
+                  : alert.type === "expired"
+                  ? (isAr ? "المنتج منتهي الصلاحية" : "Expired Product")
+                  : isAr
+                  ? `متبقي ${alert.daysLeft} يوم على انتهاء الصلاحية`
+                  : `${alert.daysLeft} days until expiry`}
+              </p>
+
+              <button
+                type="button"
+                onClick={() =>
+                  navigate("/add-product", {
+                    state: { product: alert.product }
+                  })
+                }
+              >
+                {isAr ? "تعديل المنتج" : "Edit Product"}
+              </button>
+            </div>
+          ))}
+        </div>
+      </>
+    )}
+  </section>
+)}
+
 
 {activeSection === "sales-analytics" && (
   <section className="supplier-card">

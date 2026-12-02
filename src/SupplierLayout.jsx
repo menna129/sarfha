@@ -88,10 +88,18 @@ function SupplierLayout({ currentUser, onLogout, isAr = true }) {
         >
           {isAr ? "منتجاتي" : "My Products"}
         </button>
+<button
+  className={activeSection === "stock-alerts" ? "active" : ""}
+  onClick={() =>
+    navigateAndClose("/supplier-dashboard?section=stock-alerts")
+  }
+>
+  {isAr ? "تنبيهات المخزون" : "Stock Alerts"}
+</button>
 
-        <button onClick={() => navigateAndClose("/add-product")}>
-          {isAr ? "إضافة منتج" : "Add Product"}
-        </button>
+<button onClick={() => navigateAndClose("/add-product")}>
+  {isAr ? "إضافة منتج" : "Add Product"}
+</button>
 
         <button
           className={activeSection === "orders" ? "active" : ""}
