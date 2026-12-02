@@ -24,6 +24,7 @@ import {
   Target,
   Eye
 } from "lucide-react";
+import LandingPage from "./pages/LandingPage";
 
 
 
@@ -340,7 +341,7 @@ const groupedProducts = productCategoryOrder
   }))
   .filter((group) => group.items.length > 0);
   return (
-   <div className={isAr ? "app arabic" : "app english"} dir={isAr ? "rtl" : "ltr"}>
+  <div className={`${isAr ? "app arabic" : "app english"} catalog-page`} dir={isAr ? "rtl" : "ltr"}>
 
 <header className={`navbar ${menuOpen ? "menu-open" : ""}`}>
   <a className="brand" href="#home" onClick={() => setMenuOpen(false)}>
@@ -502,28 +503,51 @@ const groupedProducts = productCategoryOrder
     <strong>
       {item.price * (item.quantity || 1)} {isAr ? "جنيه" : "EGP"}
     </strong>
+<div className="quantity-controls">
+  <button
+    type="button"
+    className="quantity-btn"
+    onClick={() =>
+      setCart(cart.map((p, i) =>
+        i === index
+          ? { ...p, quantity: (p.quantity || 1) + 1 }
+          : p
+      ))
+    }
+    aria-label="Increase quantity"
+  >
+    +
+  </button>
 
-    <div className="quantity-controls">
-      <button onClick={() =>
-        setCart(cart.map((p, i) =>
-          i === index ? { ...p, quantity: (p.quantity || 1) + 1 } : p
-        ))
-      }>+</button>
+  <span className="quantity-number">
+    {item.quantity || 1}
+  </span>
 
-      <span>{item.quantity || 1}</span>
+  <button
+    type="button"
+    className="quantity-btn"
+    onClick={() =>
+      setCart(cart.map((p, i) =>
+        i === index
+          ? { ...p, quantity: Math.max(1, (p.quantity || 1) - 1) }
+          : p
+      ))
+    }
+    aria-label="Decrease quantity"
+  >
+    −
+  </button>
 
-      <button onClick={() =>
-        setCart(cart.map((p, i) =>
-          i === index ? { ...p, quantity: Math.max(1, (p.quantity || 1) - 1) } : p
-        ))
-      }>-</button>
-
-      <button onClick={() =>
-        setCart(cart.filter((_, i) => i !== index))
-      }>
-        {isAr ? "حذف" : "Remove"}
-      </button>
-    </div>
+  <button
+    type="button"
+    className="cart-remove-btn"
+    onClick={() =>
+      setCart(cart.filter((_, i) => i !== index))
+    }
+  >
+    {isAr ? "حذف" : "Remove"}
+  </button>
+</div>
   </div>
 ))}
 
@@ -597,9 +621,10 @@ const groupedProducts = productCategoryOrder
           </div>
 
         <div className="hero-visual">
+
   <img
     className="hero-showcase-image"
-    src={`${import.meta.env.BASE_URL}hero-showcase.png`}
+    src={`${import.meta.env.BASE_URL}sarfha-home-hero.jpg`}
     alt={isAr ? "منتجات صرفها" : "Sarrafha products"}
   />
 
@@ -1100,7 +1125,8 @@ const loadUser = async (user) => {
   element={<Beauty cart={cart} setCart={setCart} />}
 />
 
-<Route path="/" element={<HomePage cart={cart} setCart={setCart} currentUser={currentUser} />} />
+<Route path="/" element={<LandingPage />} />
+<Route path="/products" element={<HomePage cart={cart} setCart={setCart} currentUser={currentUser} />} />
 <Route path="/login" element={<Login onLogin={setCurrentUser} />} />
 <Route path="/reset-password" element={<ResetPassword />} />
 <Route path="/signup" element={<Signup />} />

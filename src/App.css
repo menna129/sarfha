@@ -513,19 +513,58 @@ a {
   border-radius: 14px;
   color: #173d30;
 }
-
-.quantity-controls button {
-  background: #103c2d;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 7px 12px;
-  cursor: pointer;
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
-.quantity-controls button:last-child {
+.quantity-controls .quantity-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #103c2d;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.quantity-controls .quantity-btn:hover {
+  background: #1b5a43;
+}
+
+.quantity-number {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 16px;
+  color: #173d30;
+}
+
+.quantity-controls .cart-remove-btn {
+  padding: 9px 14px;
   background: #a83d3d;
-  margin-right: 5px;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.quantity-controls .cart-remove-btn:hover {
+  background: #862d2d;
 }
 
 .product-modal h3 {
@@ -1043,9 +1082,9 @@ footer p {
 .hero-visual {
   position: relative;
   width: 100%;
-  max-width: 540px;
-  min-height: 430px;
-  height: 430px;
+ max-width: 750px;
+  min-height: 0;
+  height: auto;
   margin-inline: auto;
   padding: 0;
   display: block;
@@ -1059,13 +1098,14 @@ footer p {
 .hero-showcase-image {
   display: block;
   width: 100%;
-  height: 100%;
-  min-height: 430px;
-  object-fit: cover;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  object-fit: contain;
   object-position: center;
   border-radius: inherit;
-  transform-origin: center;
-  animation: heroImageMotion 8s ease-in-out infinite;
+  transform: none;
+  animation: none;
 }
 
 @keyframes heroImageMotion {
@@ -1151,17 +1191,20 @@ footer p {
   .hero-visual {
     width: 100%;
     max-width: 540px;
-    height: 340px;
-    min-height: 340px;
+    height: auto;
+    min-height: 0;
     margin: 15px auto 0;
     padding: 0;
     border-radius: 25px;
   }
 
   .hero-showcase-image {
-    height: 100%;
-    min-height: 340px;
-    object-fit: cover;
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    object-fit: contain;
     object-position: center;
   }
 
@@ -1181,12 +1224,14 @@ footer p {
 
 @media (max-width: 380px) {
   .hero-visual {
-    height: 300px;
-    min-height: 300px;
+    height: auto;
+    min-height: 0;
   }
 
   .hero-showcase-image {
-    min-height: 300px;
+    height: auto;
+    min-height: 0;
+    max-height: none;
   }
 
   .hero-visual .floating-card {
@@ -1202,6 +1247,7 @@ footer p {
     font-size: 9px;
   }
 }
+
 /* Product Cards Layout Fix */
 
 .product-card {
@@ -1222,7 +1268,7 @@ footer p {
 .product-photo {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+ object-fit: contain;
   padding: 0;
 }
 
@@ -1996,4 +2042,326 @@ footer p {
   .product-category-group .product-photo {
     object-fit: contain;
   }
+}
+
+
+/* ===== Landing Page ===== */
+
+.landing-page {
+  min-height: 100vh;
+  background: #f6f7f1;
+  color: #173d30;
+  overflow: hidden;
+}
+
+.landing-navbar {
+  min-height: 82px;
+  padding: 12px 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  background: #103c2d;
+  color: white;
+}
+
+.landing-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+}
+
+.landing-brand > span {
+  color: #91d65a;
+  font-size: 38px;
+}
+
+.landing-brand strong,
+.landing-brand small {
+  display: block;
+}
+
+.landing-brand strong {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.landing-brand small {
+  color: #91d65a;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.landing-navbar nav {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  font-size: 14px;
+}
+
+.landing-navbar nav a:hover {
+  color: #a5df68;
+}
+
+.landing-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.landing-nav-actions button,
+.landing-nav-actions a {
+  padding: 10px 20px;
+  border-radius: 25px;
+  font-weight: 700;
+}
+
+.landing-nav-actions button {
+  background: transparent;
+  border: 1px solid #ffffff70;
+  color: white;
+}
+
+.landing-nav-actions a {
+  background: #d6bd78;
+  color: #173d30;
+}
+
+.landing-hero {
+  min-height: 620px;
+  padding: 75px 8%;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 55px;
+  background:
+    radial-gradient(circle at 15% 20%, #91d65a25, transparent 30%),
+    linear-gradient(125deg, #092d23, #103c2d 55%, #18533c);
+  color: white;
+}
+
+.landing-hero-content {
+  max-width: 650px;
+}
+
+.landing-eyebrow {
+  display: inline-block;
+  color: #a5df68;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.landing-hero-content h1 {
+  margin: 25px 0 20px;
+  font-size: clamp(36px, 4.5vw, 58px);
+  line-height: 1.5;
+  font-weight: 800;
+}
+
+.landing-hero-content p {
+  max-width: 560px;
+  color: #d0ded5;
+  font-size: 17px;
+  line-height: 2;
+}
+
+.landing-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 32px;
+}
+
+.landing-primary-btn,
+.landing-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px 27px;
+  border-radius: 13px;
+  font-weight: 800;
+  transition: 0.25s ease;
+}
+
+.landing-primary-btn {
+  background: #a5df68;
+  color: #123b2c;
+}
+
+.landing-primary-btn:hover {
+  background: #b8ed7d;
+  transform: translateY(-3px);
+}
+
+.landing-secondary-btn {
+  border: 1px solid #ffffff70;
+  color: white;
+  background: #ffffff0a;
+}
+
+.landing-secondary-btn:hover {
+  background: #ffffff20;
+  transform: translateY(-3px);
+}
+
+.landing-hero-image {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #ffffff30;
+  border-radius: 28px;
+  box-shadow: 0 25px 70px #00000030;
+}
+
+.landing-hero-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+
+.landing-about {
+  padding: 85px 9%;
+  background: white;
+  text-align: center;
+}
+
+.landing-about h2 {
+  margin: 15px auto 20px;
+  color: #174b35;
+  font-size: clamp(27px, 3vw, 38px);
+  font-weight: 800;
+  line-height: 1.7;
+}
+
+.landing-about p {
+  max-width: 780px;
+  margin: auto;
+  color: #52675b;
+  font-size: 16px;
+  line-height: 2.2;
+}
+
+.landing-footer {
+  min-height: 110px;
+  padding: 25px 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  background: #103c2d;
+  color: white;
+}
+
+.landing-footer strong {
+  font-size: 20px;
+}
+
+.landing-footer span {
+  color: #d0ded5;
+  font-size: 13px;
+}
+
+/* Landing Page Responsive */
+
+@media (max-width: 768px) {
+  .landing-navbar {
+    padding: 12px 5%;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .landing-navbar nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 25px;
+    padding-top: 12px;
+    border-top: 1px solid #ffffff25;
+  }
+
+  .landing-nav-actions {
+    gap: 7px;
+  }
+
+  .landing-nav-actions button,
+  .landing-nav-actions a {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .landing-hero {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding: 50px 6%;
+    text-align: center;
+  }
+
+  .landing-hero-content {
+    margin: auto;
+  }
+
+  .landing-hero-content h1 {
+    font-size: clamp(30px, 8vw, 40px);
+    line-height: 1.5;
+  }
+
+  .landing-hero-content p {
+    margin: auto;
+    font-size: 15px;
+  }
+
+  .landing-hero-actions {
+    justify-content: center;
+  }
+
+  .landing-primary-btn,
+  .landing-secondary-btn {
+    padding: 12px 19px;
+    font-size: 14px;
+  }
+
+  .landing-hero-image {
+    height: 320px;
+    border-radius: 22px;
+  }
+
+  .landing-about {
+    padding: 60px 6%;
+  }
+
+  .landing-about p {
+    font-size: 14px;
+  }
+
+  .landing-footer {
+    justify-content: center;
+    text-align: center;
+    padding: 25px 6%;
+  }
+}
+
+@media (max-width: 380px) {
+  .landing-hero-image {
+    height: 260px;
+  }
+
+  .landing-nav-actions button,
+  .landing-nav-actions a {
+    padding: 7px 9px;
+  }
+}
+
+/* Hide old landing sections from the product catalog only */
+
+.catalog-page .hero,
+.catalog-page .features,
+.catalog-page #about,
+.catalog-page .about-contact {
+  display: none !important;
 }

@@ -2,12 +2,13 @@
 
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "../supabase";
 import "./Login.css";
 
 function Login({ isAr = true, onLogin }) {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -79,13 +80,18 @@ const loggedInUser = {
           ? "تم تسجيل الدخول بنجاح!"
           : "Login successful!"
       );
+const afterLogin = localStorage.getItem("sarfhaAfterLogin");
+localStorage.removeItem("sarfhaAfterLogin");
 
-      if (loggedInUser.role === "supplier") {
-        navigate("/supplier-dashboard");
-      } else {
-        navigate("/customer-dashboard");
-      }
-
+if (loggedInUser.role === "supplier" && afterLogin === "/add-product") {
+  navigate("/add-product");
+} else if (loggedInUser.role === "supplier") {
+  navigate("/supplier-dashboard");
+} else if (location.state?.from === "/checkout") {
+  navigate("/checkout");
+} else {
+  navigate("/customer-dashboard");
+}
     } catch (err) {
       setError(
         err.message ||

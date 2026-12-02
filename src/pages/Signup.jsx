@@ -2,19 +2,23 @@
 
 
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../supabase";
 import "./Signup.css";
 
 function Signup({ isAr = true }) {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [role, setRole] = useState("customer");
+  const [role, setRole] = useState(
+  location.state?.role === "supplier" ? "supplier" : "customer"
+);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -57,7 +61,9 @@ function Signup({ isAr = true }) {
       });
 
       if (error) throw error;
-
+if (role === "supplier" && location.state?.from === "add-product") {
+  localStorage.setItem("sarfhaAfterLogin", "/add-product");
+}
       if (data.session) {
         navigate("/login");
       } else {

@@ -26,6 +26,7 @@ function Checkout({ cart, setCart }) {
   const total = cart.reduce(
     (sum, item) => sum + Number(item.price) * (item.quantity || 1),
     0
+
   );
 
   const handleConfirmOrder = async (e) => {
@@ -91,22 +92,49 @@ function Checkout({ cart, setCart }) {
       setCart([]);
       alert("تم تأكيد طلبك بنجاح!");
       navigate("/my-orders");
-    } catch (error) {
+
+          } catch (error) {
       console.error("Order error:", error);
       alert("حدث خطأ أثناء حفظ الطلب. حاولي مرة أخرى.");
     }
   };
 
   if (!currentUser || currentUser.role !== "customer") {
-    return (
-      <div className="checkout-page">
-        <h2>يجب تسجيل الدخول كعميل لإتمام الطلب</h2>
-        <button onClick={() => navigate("/login")}>
-          تسجيل الدخول
+
+  return (
+    <div className="checkout-page">
+      <div className="checkout-card">
+
+<h2 className="checkout-login-title">
+  تسجيل الدخول مطلوب لإتمام الطلب
+</h2>
+        <p>
+          منتجاتك موجودة في السلة. سجّلي الدخول بحساب عميل
+          عشان تكملي بيانات الطلب وتأكيد الشراء.
+        </p>
+
+        <button
+          className="confirm-order-btn"
+          onClick={() =>
+            navigate("/login", {
+              state: { from: "/checkout" },
+            })
+          }
+        >
+          تسجيل الدخول والمتابعة
+        </button>
+
+        <button
+          type="button"
+          className="back-btn"
+          onClick={() => navigate("/products")}
+        >
+          العودة للتسوق
         </button>
       </div>
-    );
-  }
+    </div>
+  );
+}
 
   return (
     <div className="checkout-page">

@@ -42,14 +42,14 @@
 }
 
 .supplier-content {
-  padding: 50px 6%;
+  padding: 15px 6% 50px;
 }
 
 .supplier-card {
   background: white;
   padding: 30px;
   border-radius: 16px;
-  margin-top: 30px;
+  margin-top: 10px;
   width: 100%;
   max-width: none;
   box-sizing: border-box;
