@@ -1,7 +1,6 @@
 
 
 
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -117,46 +116,46 @@ function LandingPage() {
       </header>
 
       <main>
-        {/* Hero Section */}
-        <section className="landing-hero" id="landing-home">
-          <div className="landing-hero-content">
-            <span className="landing-eyebrow">
-              {isAr
-                ? "منصة للتسوق المستدام"
-                : "A PLATFORM FOR SUSTAINABLE SHOPPING"}
-            </span>
 
-            <h1>
-              {isAr
-                ? "صرفها.. قيمة أكبر وهدر أقل"
-                : "Sarrafha.. More Value, Less Waste"}
-            </h1>
+      {/* Hero Section */}
+<section className="landing-hero" id="landing-home">
+  <div className="landing-hero-content">
+    <span className="landing-eyebrow">
+      {isAr
+        ? "تسوق بذكاء، قلل الهدر"
+        : "SHOP SMART, REDUCE WASTE"}
+    </span>
 
-            <p>
-              {isAr
-                ? "اكتشف منتجات بجودة جيدة وأسعار أقل، وساهم في تقليل الهدر من خلال منصة بتربط الموردين بالعملاء."
-                : "Discover quality products at better prices and help reduce waste through a platform connecting suppliers with customers."}
-            </p>
+    <h1>
+      {isAr
+        ? "اللي غيرك شايفه فائض، أنت تشوفه فرصة."
+        : "What Others See as Surplus, You See as an Opportunity."}
+    </h1>
 
-            <div className="landing-hero-actions">
-              <Link to="/products">
-                {isAr ? "تصفح المنتجات" : "Explore Products"}
-              </Link>
+    <p>
+      {isAr
+        ? "اكتشف منتجات بجودة جيدة وأسعار أقل، وساهم في تقليل الهدر من خلال منصة تربط الموردين بالعملاء."
+        : "Discover quality products at better prices and help reduce waste through a platform connecting suppliers with customers."}
+    </p>
 
-              <a href="#landing-about">
-                {isAr ? "اعرف المزيد" : "Learn More"}
-              </a>
-            </div>
-          </div>
+    <div className="landing-hero-actions">
+      <Link to="/signup" className="landing-primary-btn">
+        {isAr ? "انضم إلى صرفها" : "Join Sarrafha"}
+      </Link>
 
-          <div className="landing-hero-image">
-            <img
-              src={`${import.meta.env.BASE_URL}hero-showcase.png`}
-              alt="Sarrafha products"
-            />
-          </div>
-        </section>
+      <Link to="/add-product" className="landing-secondary-btn">
+        {isAr ? "صرفها الآن" : "Sarrafha Now"}
+      </Link>
+    </div>
+  </div>
 
+  <div className="landing-hero-image">
+    <img
+      src={`${import.meta.env.BASE_URL}hero-showcase.png`}
+      alt="Sarrafha products"
+    />
+  </div>
+</section>
         {/* About Section */}
         <section className="landing-about" id="landing-about">
           <span className="landing-eyebrow">
