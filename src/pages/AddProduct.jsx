@@ -20,6 +20,7 @@ function AddProduct({ isAr = true }) {
     ar: editingProduct?.ar || editingProduct?.name_ar || "",
     category: editingProduct?.category || "Food",
     subcategory: editingProduct?.subcategory || "",
+    pharmacyName: editingProduct?.pharmacy_name || "",
     oldPrice: editingProduct?.oldPrice || editingProduct?.old_price || "",
     price: editingProduct?.price || "",
     quantity: editingProduct?.quantity || "",
@@ -127,8 +128,12 @@ const productData = {
   name: formData.name.trim(),
   name_ar: formData.ar.trim(),
   category: formData.category,
-  subcategory:
-  ["Beauty", "Kids"].includes(formData.category)
+  pharmacy_name:
+  formData.category === "Medicine"
+    ?(formData.pharmacyName || "").trim()
+    : null,
+subcategory:
+  ["Beauty", "Kids", "Medicine"].includes(formData.category)
     ? formData.subcategory
     : null,
   
@@ -222,8 +227,8 @@ if (!editingProduct?.id) {
             onChange={handleChange}
             required
           />
-<label>{isAr ? "التصنيف" : "Category"}</label>
 
+<label>{isAr ? "التصنيف" : "Category"}</label>
 <select
   name="category"
   value={formData.category}
@@ -240,6 +245,10 @@ if (!editingProduct?.id) {
   </option>
   <option value="Kids">
   {isAr ? "مستلزمات الأطفال" : "Baby & Kids Supplies"}
+</option>
+
+<option value="Medicine">
+  {isAr ? "الأدوية" : "Medicine"}
 </option>
 </select>
 
@@ -315,8 +324,60 @@ if (!editingProduct?.id) {
     </select>
   </>
 )}
+
+{formData.category === "Medicine" && (
+  <>
+    <label>{isAr ? "نوع الدواء" : "Medicine Type"}</label>
+
+    <select
+      name="subcategory"
+      value={formData.subcategory}
+      onChange={handleChange}
+      required
+    >
+      <option value="">
+        {isAr ? "اختاري نوع الدواء" : "Choose medicine type"}
+      </option>
+
+      <option value="ColdFlu">
+        {isAr ? "البرد والإنفلونزا" : "Cold & Flu"}
+      </option>
+
+      <option value="PainRelief">
+        {isAr ? "المسكنات" : "Pain Relief"}
+      </option>
+
+      <option value="Vitamins">
+        {isAr ? "الفيتامينات" : "Vitamins"}
+      </option>
+
+      <option value="DigestiveHealth">
+        {isAr ? "الجهاز الهضمي" : "Digestive Health"}
+      </option>
+
+      <option value="Allergy">
+        {isAr ? "الحساسية" : "Allergy"}
+      </option>
+
+      <option value="FirstAid">
+  {isAr ? "الإسعافات الأولية" : "First Aid"}
+</option>
+    </select>
+
+    <label>{isAr ? "اسم الصيدلية" : "Pharmacy Name"}</label>
+
+    <input
+      type="text"
+      name="pharmacyName"
+      value={formData.pharmacyName}
+      onChange={handleChange}
+      placeholder={isAr ? "مثال: صيدلية العزبي" : "Example: El Ezaby Pharmacy"}
+      required
+    />
+  </>
+)}
 <label>{isAr ? "السعر القديم" : "Original Price"}</label>
-          <label>{isAr ? "السعر القديم" : "Original Price"}</label>
+          
           <input
             type="number"
             min="1"

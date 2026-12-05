@@ -96,10 +96,10 @@ function CustomerLayout({ currentUser, onLogout }) {
         >
           {isAr ? "الرئيسية" : "Dashboard"}
         </button>
-
-        <button onClick={() => navigateAndClose("/")}>
-          {isAr ? "تصفح المنتجات" : "Browse Products"}
-        </button>
+        
+<button onClick={() => navigateAndClose("/products")}>
+  {isAr ? "تصفح المنتجات" : "Browse Products"}
+</button>
 
         <button
           className={location.pathname === "/my-orders" ? "active" : ""}

@@ -251,10 +251,9 @@ console.log("Orders:", allOrders);
             <h3>
               {isAr ? "لا توجد طلبات حتى الآن" : "No orders yet"}
             </h3>
-
-            <button onClick={() => navigate("/")}>
-              {isAr ? "تصفح المنتجات" : "Browse Products"}
-            </button>
+<button onClick={() => navigate("/products")}>
+  {isAr ? "تصفح المنتجات" : "Browse Products"}
+</button>
           </div>
         ) : (
           orders.map((order) => (

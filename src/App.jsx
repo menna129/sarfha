@@ -3,10 +3,11 @@
 
 import Signup from "./pages/Signup";
 import { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link, useNavigate } from "react-router-dom";
 import "./App.css";
 import Login from "./pages/Login";
 import Beauty from "./pages/Beauty";
+import Medicine from "./pages/Medicine";
 import ResetPassword from "./pages/ResetPassword";
 import SupplierDashboard from "./pages/SupplierDashboard";
 import AddProduct from "./pages/AddProduct";
@@ -215,9 +216,8 @@ return `${import.meta.env.BASE_URL}${image}`;
 }
 
 function HomePage({ cart, setCart, currentUser }) {
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  
-
 const [supplierProducts] = useState(() => {
   try {
     return JSON.parse(
@@ -316,7 +316,8 @@ const filteredProducts = categoryProducts.filter((product) =>
     .some((value) => value.toLocaleLowerCase().includes(normalizedSearch))
 );
 
-const productCategoryOrder = ["Food", "Electronics", "Beauty", "Kids"];
+const productCategoryOrder = ["Food", "Electronics", "Beauty", "Kids", "Medicine"];
+
 const groupedProducts = productCategoryOrder
   .map((groupKey) => ({
     key: groupKey,
@@ -326,12 +327,14 @@ const groupedProducts = productCategoryOrder
           Electronics: "قسم الأجهزة المنزلية والإلكترونية",
           Beauty: "قسم مستحضرات التجميل والعناية",
           Kids: "قسم مستلزمات الأطفال",
+          Medicine: "قسم الأدوية",
         }[groupKey])
       : ({
           Food: "Food Products",
           Electronics: "Home & Electronics",
           Beauty: "Beauty & Personal Care",
           Kids: "Baby & Kids Supplies",
+          Medicine: "Medicine",
         }[groupKey]),
     items: filteredProducts.filter((product) =>
       groupKey === "BeautyDevices"
@@ -339,7 +342,7 @@ const groupedProducts = productCategoryOrder
         : product.category === groupKey
     ),
   }))
-  .filter((group) => group.items.length > 0);
+  .filter((group) => group.key === "Medicine" || group.items.length > 0)
   return (
   <div className={`${isAr ? "app arabic" : "app english"} catalog-page`} dir={isAr ? "rtl" : "ltr"}>
 
@@ -360,20 +363,23 @@ const groupedProducts = productCategoryOrder
   >
     {menuOpen ? "✕" : "☰"}
   </button>
+<nav>
+  <a href="#home" onClick={() => setMenuOpen(false)}>
+    {isAr ? "الرئيسية" : "Home"}
+  </a>
 
-  <nav>
-    <a href="#home" onClick={() => setMenuOpen(false)}>
-      {isAr ? "الرئيسية" : "Home"}
-    </a>
-    <a href="#products" onClick={() => setMenuOpen(false)}>
-      {isAr ? "المنتجات" : "Products"}
-    </a>
-    
-    <a href="#about" onClick={() => setMenuOpen(false)}>
-      {isAr ? "عن صرفها" : "About Us"}
-    </a>
-  </nav>
+  <Link to="/products" onClick={() => setMenuOpen(false)}>
+    {isAr ? "المنتجات" : "Products"}
+  </Link>
 
+  <Link to="/medicine" onClick={() => setMenuOpen(false)}>
+    {isAr ? "الأدوية" : "Medicine"}
+  </Link>
+
+  <a href="#about" onClick={() => setMenuOpen(false)}>
+    {isAr ? "عن صرفها" : "About Us"}
+  </a>
+</nav>
   <div className="nav-actions">
     <button
       className="language-btn"
@@ -467,6 +473,7 @@ const groupedProducts = productCategoryOrder
       { value: "Food", icon: "🥐", ar: "الأغذية", en: "Food" },
       { value: "Beauty", icon: "🧴", ar: "لوازم الجمال", en: "Beauty & Care" },
       { value: "Kids", icon: "🧸", ar: "الأطفال", en: "Kids" },
+      { value: "Medicine", icon: "💊", ar: "الأدوية", en: "Medicine" },
       { value: "BeautyDevices", icon: "💆", ar: "أجهزة التجميل", en: "Beauty Devices" },
       { value: "All", icon: "🏠", ar: "المنزل والمطبخ", en: "Home & Kitchen" },
     ].map((item) => (
@@ -475,10 +482,16 @@ const groupedProducts = productCategoryOrder
         className={`mobile-category-card ${category === item.value ? "selected" : ""}`}
         key={item.value}
         onClick={() => {
-          setCategory(item.value);
-          setSearchTerm("");
-          document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
-        }}
+  if (item.value === "Medicine") {
+    navigate("/medicine");
+    setMenuOpen(false);
+    return;
+  }
+
+  setCategory(item.value);
+  setSearchTerm("");
+  document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+}}
       >
         <span className="mobile-category-art" aria-hidden="true">{item.icon}</span>
         <strong>{isAr ? item.ar : item.en}</strong>
@@ -682,11 +695,19 @@ const groupedProducts = productCategoryOrder
     ["Beauty", isAr ? "الجمال والعناية" : "Beauty & Care"],
     ["BeautyDevices", isAr ? "أجهزة التجميل" : "Beauty Devices"],
     ["Kids", isAr ? "مستلزمات الأطفال" : "Baby & Kids Supplies"],
+    ["Medicine", isAr ? "الأدوية" : "Medicine"],
   ].map(([value, label]) => (
     <button
       key={value}
       className={category === value ? "filter active" : "filter"}
-      onClick={() => setCategory(value)}
+     onClick={() => {
+  if (value === "Medicine") {
+    navigate("/medicine");
+    return;
+  }
+
+  setCategory(value);
+}}
     >
       {label}
     </button>
@@ -700,88 +721,110 @@ const groupedProducts = productCategoryOrder
             </div>
           </div>
 
-          <div className="product-category-groups">
-            {groupedProducts.map((group) => (
-              <section className="product-category-group" key={group.key}>
-                <div className="product-category-heading">
-                  <h3>{group.title}</h3>
-                  <button
-                    type="button"
-                    className="view-category-products"
-                    onClick={() => {
-                      setCategory(group.key);
-                      setSearchTerm("");
-                      document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
-                    }}
-                  >
-                    {isAr ? "عرض كل منتجات القسم ←" : "View all category products →"}
-                  </button>
-                </div>
-                <div className="product-grid">
-                  {(category === group.key ? group.items : group.items.slice(0, 3)).map((product) => (
+<div className="product-category-groups">
+  {groupedProducts.map((group) => (
+    <section className="product-category-group" key={group.key}>
+      <div className="product-category-heading">
+        <h3>{group.title}</h3>
 
+        <button
+          type="button"
+          className="view-category-products"
+          onClick={() => {
+            if (group.key === "Medicine") {
+              navigate("/medicine");
+              return;
+            }
 
+            setCategory(group.key);
+            setSearchTerm("");
+            document.getElementById("products")?.scrollIntoView({
+              behavior: "smooth",
+            });
+          }}
+        >
+          {group.key === "Medicine"
+            ? (isAr ? "عرض الأدوية ←" : "View Medicine →")
+            : (isAr ? "عرض كل منتجات القسم ←" : "View all category products →")}
+        </button>
+      </div>
 
-              <article className="product-card" key={product.id}>
+      <div className="product-grid">
+        {(category === group.key
+          ? group.items
+          : group.items.slice(0, 3)
+        ).map((product) => (
+          <article className="product-card" key={product.id}>
+            <div className="product-image">
+              <img
+                className="product-photo"
+                src={getProductImageSrc(product.image)}
+                alt={isAr ? product.ar : product.name}
+              />
 
-                <div className="product-image">
-              
-          <img
-  className="product-photo"
+              {product.discount && (
+                <span className="product-discount">
+                  {isAr
+                    ? `خصم ${product.discount}`
+                    : `${product.discount} OFF`}
+                </span>
+              )}
   
-  
-  src={getProductImageSrc(product.image)}
+            </div>
 
-  alt={isAr ? product.ar : product.name}
-/>
+            <div className="product-info">
+              <small>
+                {isAr ? product.categoryAr : product.category}
+              </small>
 
-{product.discount && (
-  <span className="product-discount">
-    {isAr ? `خصم ${product.discount}` : `${product.discount} OFF`}
-  </span>
-)}
-                </div>
+              <h3>{isAr ? product.ar : product.name}</h3>
 
+              <div className="price-row">
+                <strong>
+                  {product.price} {isAr ? "ج.م" : "EGP"}
+                </strong>
 
-<div className="product-info">
-  <small>{isAr ? product.categoryAr : product.category}</small>
+                {Number(product.oldPrice) > Number(product.price) && (
+                  <del>
+                    {product.oldPrice} {isAr ? "ج.م" : "EGP"}
+                  </del>
+                )}
+              </div>
 
-  <h3>{isAr ? product.ar : product.name}</h3>
+              <p className="expiry">
+                ⏳ {isAr ? "الصلاحية / الحالة:" : "Expiry / Condition:"} {product.expiry}
+              </p>
 
-  <div className="price-row">
-    <strong>
-      {product.price} {isAr ? "ج.م" : "EGP"}
-    </strong>
+              <button
+                className="buy-btn"
+                onClick={() => setSelectedProduct(product)}
+              >
+                {isAr ? "عرض التفاصيل" : "View Details"}
+              </button>
+            </div>
+          </article>
+               ))}
 
-    {Number(product.oldPrice) > Number(product.price) && (
-      <del>
-        {product.oldPrice} {isAr ? "ج.م" : "EGP"}
-      </del>
-    )}
-  </div>
-
-  <p className="expiry">
-    ⏳ {isAr ? "الصلاحية / الحالة:" : "Expiry / Condition:"} {product.expiry}
-  </p>
-
-  <button
-    className="buy-btn"
-    onClick={() => setSelectedProduct(product)}
-  >
-    {isAr ? "عرض التفاصيل" : "View Details"}
-  </button>
+        {group.key === "Medicine" && group.items.length === 0 && (
+          <p className="no-products-message">
+            {isAr
+              ? "قريبًا، سيتم إضافة منتجات الأدوية."
+              : "Medicine products will be available soon."}
+          </p>
+        )}
+      </div>
+    </section>
+  ))}
+        
+  {groupedProducts.length === 0 && (
+    <p className="no-products-message">
+      {isAr
+        ? "مفيش منتجات مطابقة لبحثك حالياً."
+        : "No products match your search right now."}
+    </p>
+  )}
 </div>
-              </article>
-                  ))}
-                </div>
-              </section>
-            ))}
-            {groupedProducts.length === 0 && (
-              <p className="no-products-message">{isAr ? "مفيش منتجات مطابقة لبحثك حالياً." : "No products match your search right now."}</p>
-            )}
-          </div>
-        </section>
-
+</section>
 {selectedProduct && (
   <div className="modal-overlay">
     <div className="product-modal">
@@ -845,10 +888,15 @@ getProductImageSrc(selectedProduct.image)
           {isAr
             ? "منتج متاح ضمن عروض صرفها. اغتنم الفرصة ووفر في مشترياتك."
             : "Available through Sarfha offers. Shop smart and save."}
-        </p>
-<button
+            </p>
+     <button
   className="buy-btn"
   onClick={() => {
+    if (!currentUser) {
+      navigate("/login");
+      return;
+    }
+
     setCart((currentCart) => {
       const existing = currentCart.find(
         (item) => item.id === selectedProduct.id
@@ -882,7 +930,6 @@ getProductImageSrc(selectedProduct.image)
     </div>
   </div>
 )}
-
 
 <section className="about-section" id="about">
   <span className="eyebrow">
@@ -1118,67 +1165,81 @@ const loadUser = async (user) => {
     ) : (
 
 
-      <Routes>
 
-        <Route
-  path="/beauty"
-  element={<Beauty cart={cart} setCart={setCart} />}
-/>
-
-<Route path="/" element={<LandingPage />} />
-<Route path="/products" element={<HomePage cart={cart} setCart={setCart} currentUser={currentUser} />} />
-<Route path="/login" element={<Login onLogin={setCurrentUser} />} />
-<Route path="/reset-password" element={<ResetPassword />} />
-<Route path="/signup" element={<Signup />} />
+<Routes>
+  <Route path="/" element={<LandingPage />} />
 
   <Route
-  element={
-    <SupplierLayout
-      currentUser={currentUser}
-      onLogout={() => setCurrentUser(null)}
+    path="/products"
+    element={
+      <HomePage
+        cart={cart}
+        setCart={setCart}
+        currentUser={currentUser}
+      />
+    }
+  />
+
+  <Route
+    path="/login"
+    element={<Login onLogin={setCurrentUser} />}
+  />
+
+  <Route path="/reset-password" element={<ResetPassword />} />
+  <Route path="/signup" element={<Signup />} />
+
+  <Route
+    path="/beauty"
+    element={<Beauty cart={cart} setCart={setCart} />}
+  />
+
+  <Route
+    path="/medicine"
+    element={<Medicine cart={cart} setCart={setCart} />}
+  />
+
+  <Route
+    element={
+      <SupplierLayout
+        currentUser={currentUser}
+        onLogout={() => setCurrentUser(null)}
+      />
+    }
+  >
+    <Route
+      path="/supplier-dashboard"
+      element={<SupplierDashboard />}
     />
-  }
->
-  <Route
-    path="/supplier-dashboard"
-    element={<SupplierDashboard />}
-  />
-  <Route
-    path="/add-product"
-    element={<AddProduct />}
-  />
-</Route>
+    <Route path="/add-product" element={<AddProduct />} />
+  </Route>
 
-<Route
-  element={
-    <CustomerLayout
-      currentUser={currentUser}
-      onLogout={() => setCurrentUser(null)}
+  <Route
+    element={
+      <CustomerLayout
+        currentUser={currentUser}
+        onLogout={() => setCurrentUser(null)}
+      />
+    }
+  >
+    <Route
+      path="/customer-dashboard"
+      element={<CustomerDashboard currentUser={currentUser} />}
     />
-  }
->
-  <Route
-    path="/customer-dashboard"
-    element={<CustomerDashboard currentUser={currentUser} />}
-  />
+
+    <Route
+      path="/my-orders"
+      element={<MyOrders currentUser={currentUser} />}
+    />
+  </Route>
 
   <Route
-    path="/my-orders"
-    element={<MyOrders currentUser={currentUser} />}
+    path="/checkout"
+    element={<Checkout cart={cart} setCart={setCart} />}
   />
-</Route>
-
-<Route
-  path="/checkout"
-  element={<Checkout cart={cart} setCart={setCart} />}
-/>
-
-           </Routes>
-    )}
-  </BrowserRouter>
+</Routes>
+      )}
+    </BrowserRouter>
   );
 }
-
+  
 export default App;
-
-

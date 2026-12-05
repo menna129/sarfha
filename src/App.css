@@ -1,6 +1,7 @@
 
 
 
+
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -276,15 +277,13 @@ a {
   margin-bottom: 30px;
 }
 
-.section-heading h2,
-.about-section h2 {
+.section-heading h2 {
   font-size: clamp(25px, 3vw, 36px);
   margin: 12px 0;
   color: #153f2e;
 }
 
-.section-heading p,
-.about-section p {
+.section-heading p {
   color: #52675B;
   line-height: 1.9;
 }
@@ -1756,7 +1755,19 @@ footer p {
   .product-info .price-row del { font-size: 11px; }
   .product-info .expiry { font-size: 11px; }
   .product-card .buy-btn { border-radius: 10px; padding: 9px 5px; font-size: 12px; }
-  .about-section, .about-mission-vision, .about-why, .about-contact, footer { display: none; }
+  /* About remains visible on mobile; its sections stack vertically. */
+  .about-section { padding: 48px 5%; }
+  .about-section h2 { font-size: 24px; line-height: 1.6; }
+  .about-section p { font-size: 14px; line-height: 1.9; }
+  .about-features { grid-template-columns: 1fr; gap: 14px; margin-top: 28px; }
+  .about-feature-card { padding: 22px 18px; }
+  .about-mission-vision { grid-template-columns: 1fr; gap: 14px; margin: 28px auto 42px; padding: 0 5%; }
+  .about-info-card { padding: 24px 18px; }
+  .about-why { padding: 46px 5% 52px; }
+  .about-contact { padding: 48px 5%; }
+  .about-contact > p { font-size: 14px; line-height: 1.9; }
+  .about-contact-button { width: 100%; max-width: 300px; padding: 13px 18px; }
+  .about-contact .about-contact-email { font-size: 13px; overflow-wrap: anywhere; }
   .mobile-bottom-nav {
     position: fixed;
     z-index: 9000;
@@ -2226,8 +2237,16 @@ footer p {
 
 .landing-about {
   padding: 85px 9%;
-  background: white;
+  background: #ffffff;
   text-align: center;
+}
+
+.landing-about .landing-eyebrow {
+  display: inline-block;
+  color: #6b9d4b;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
 }
 
 .landing-about h2 {
@@ -2238,13 +2257,376 @@ footer p {
   line-height: 1.7;
 }
 
-.landing-about p {
+.landing-about-intro {
   max-width: 780px;
   margin: auto;
   color: #52675b;
   font-size: 16px;
   line-height: 2.2;
 }
+
+.landing-mission-vision {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 950px;
+  margin: 55px auto;
+}
+
+.landing-info-card {
+  padding: 30px 25px;
+  background: #f6f8f3;
+  border: 1px solid #e3ebdf;
+  border-radius: 20px;
+}
+
+.landing-card-icon {
+  font-size: 34px;
+}
+
+.landing-info-card h3 {
+  color: #174b35;
+  font-size: 22px;
+  margin: 15px 0 10px;
+}
+
+.landing-info-card p,
+.landing-why-card p {
+  color: #607267;
+  line-height: 2;
+  font-size: 14px;
+  margin: 0;
+}
+
+.landing-why {
+  max-width: 1050px;
+  margin: 65px auto;
+}
+
+.landing-why > h3,
+.landing-contact h3 {
+  color: #174b35;
+  font-size: 27px;
+  font-weight: 800;
+  margin-bottom: 30px;
+}
+
+.landing-why-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.landing-why-card {
+  padding: 28px 20px;
+  border: 1px solid #e5ebdf;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 25px #173d3010;
+}
+
+.landing-why-card > span {
+  font-size: 32px;
+}
+
+.landing-why-card h4 {
+  color: #174b35;
+  font-size: 18px;
+  margin: 14px 0 9px;
+}
+
+.landing-contact {
+  max-width: 850px;
+  margin: 65px auto 0;
+  padding: 40px 25px;
+  border-radius: 22px;
+  background: #f2f6ed;
+}
+
+.landing-contact h3 {
+  margin-bottom: 10px;
+}
+
+.landing-contact p {
+  color: #607267;
+  line-height: 1.9;
+  margin-bottom: 22px;
+}
+
+.landing-contact a {
+  display: inline-block;
+  padding: 13px 25px;
+  border-radius: 10px;
+  background: #174b35;
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+  transition: 0.25s;
+}
+
+.landing-contact a:hover {
+  background: #286747;
+  transform: translateY(-2px);
+}
+
+.landing-contact > span {
+  display: block;
+  margin-top: 15px;
+  color: #52675b;
+  font-size: 14px;
+  direction: ltr;
+}
+
+/* About Responsive */
+
+@media (max-width: 768px) {
+  .landing-about {
+    padding: 55px 6%;
+  }
+
+  .landing-about h2 {
+    font-size: 27px;
+    line-height: 1.6;
+  }
+
+  .landing-about-intro {
+    font-size: 14px;
+    line-height: 2;
+  }
+
+  .landing-mission-vision {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin: 35px auto;
+  }
+
+  .landing-info-card {
+    padding: 25px 20px;
+  }
+
+  .landing-why {
+    margin: 45px auto;
+  }
+
+  .landing-why > h3,
+  .landing-contact h3 {
+    font-size: 23px;
+  }
+
+  .landing-why-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .landing-why-card {
+    padding: 25px 18px;
+  }
+
+  .landing-contact {
+    margin-top: 45px;
+    padding: 30px 18px;
+  }
+
+  .landing-contact a {
+    max-width: 100%;
+    font-size: 13px;
+  }
+}
+
+
+/* About Section Refinement */
+
+.landing-about {
+  padding: 90px 8%;
+  background: #f8faf7;
+}
+
+.landing-about-intro {
+  max-width: 760px;
+  margin: 0 auto 45px;
+  color: #65756b;
+  font-size: 16px;
+  line-height: 2;
+}
+
+/* Mission & Vision */
+
+.landing-mission-vision {
+  max-width: 1000px;
+  margin: 45px auto 85px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.landing-info-card {
+  padding: 35px 30px;
+  background: #fff;
+  border: 1px solid #e2eae2;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(23, 75, 53, 0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.landing-info-card:hover,
+.landing-why-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(23, 75, 53, 0.10);
+}
+
+.landing-card-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #eaf3e8;
+  color: #174b35;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.landing-info-card h3,
+.landing-why-card h3 {
+  color: #174b35;
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+
+.landing-info-card p,
+.landing-why-card p {
+  color: #65756b;
+  font-size: 14px;
+  line-height: 2;
+  margin: 0;
+}
+
+/* Why Choose Us */
+
+.landing-why {
+  max-width: 1100px;
+  margin: 0 auto 75px;
+}
+
+.landing-why > h2 {
+  margin-bottom: 35px;
+}
+
+.landing-why-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.landing-why-card {
+  padding: 30px 22px;
+  background: #fff;
+  border: 1px solid #e2eae2;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(23, 75, 53, 0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Contact */
+
+.landing-contact {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 35px 40px;
+  background: #eaf2e9;
+  border: 1px solid #dce8dc;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  text-align: start;
+}
+
+.landing-contact-info h2 {
+  color: #174b35;
+  font-size: 25px;
+  margin: 0 0 10px;
+}
+
+.landing-contact-info p {
+  color: #65756b;
+  margin: 0;
+  line-height: 1.8;
+}
+
+
+/* Email Button */
+
+.landing-email-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 15px 22px;
+  background: #174b35;
+  color: #fff;
+  border: 1px solid #174b35;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  direction: ltr;
+  transition: all 0.25s ease;
+}
+
+.landing-email-link:hover {
+  background: #246b4b;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(23, 75, 53, 0.15);
+}
+
+.landing-email-link svg {
+  display: block;
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px;
+  flex-shrink: 0;
+  overflow: visible;
+  color: #fff;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 768px) {
+  .landing-about {
+    padding: 60px 6%;
+  }
+
+  .landing-mission-vision {
+    grid-template-columns: 1fr;
+    margin-bottom: 60px;
+  }
+
+  .landing-why-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-contact {
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 22px;
+    text-align: center;
+  }
+
+  .landing-email-link {
+    justify-content: center;
+    font-size: 13px;
+    padding: 13px 16px;
+    max-width: 100%;
+  }
+}
+
+/* Footer */
 
 .landing-footer {
   min-height: 110px;
@@ -2266,6 +2648,7 @@ footer p {
   color: #d0ded5;
   font-size: 13px;
 }
+
 
 /* Landing Page Responsive */
 
@@ -2365,3 +2748,323 @@ footer p {
 .catalog-page .about-contact {
   display: none !important;
 }
+
+
+/* Premium About Cards */
+
+.landing-mission-vision {
+  max-width: 1000px;
+  margin: 45px auto 85px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.landing-info-card {
+  position: relative;
+  overflow: hidden;
+  padding: 42px 32px;
+  background: linear-gradient(145deg, #ffffff, #f1f6ef);
+  border: 1px solid #dce8dc;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 8px 28px rgba(23, 75, 53, 0.06);
+  transition: 0.3s ease;
+}
+
+.landing-info-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #91c77b, #174b35);
+}
+
+.landing-info-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 15px 35px rgba(23, 75, 53, 0.11);
+}
+
+.landing-info-card h3 {
+  color: #174b35;
+  font-size: 23px;
+  font-weight: 800;
+  margin: 5px 0 16px;
+}
+
+.landing-info-card p {
+  color: #64756a;
+  font-size: 15px;
+  line-height: 2.1;
+  margin: 0;
+}
+
+/* Why Choose Cards */
+
+.landing-why-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.landing-why-card {
+  position: relative;
+  padding: 35px 25px;
+  background: #fff;
+  border: 1px solid #e1e9df;
+  border-radius: 17px;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(23, 75, 53, 0.04);
+  transition: 0.3s ease;
+}
+
+.landing-why-card::after {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 3px;
+  margin: 20px auto 0;
+  border-radius: 5px;
+  background: #91c77b;
+}
+
+.landing-why-card:hover {
+  transform: translateY(-5px);
+  border-color: #b8d2b4;
+  box-shadow: 0 12px 28px rgba(23, 75, 53, 0.09);
+}
+
+.landing-why-card h3 {
+  color: #174b35;
+  font-size: 19px;
+  margin-bottom: 13px;
+}
+
+.landing-why-card p {
+  color: #64756a;
+  font-size: 14px;
+  line-height: 2;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .landing-mission-vision {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-why-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* About Section Design */
+
+.landing-about {
+  padding: 90px 9%;
+  background: #f7f8f3;
+  text-align: center;
+}
+
+.landing-about-intro {
+  max-width: 760px;
+  margin: 18px auto 55px;
+  color: #64746a;
+  font-size: 16px;
+  line-height: 2;
+}
+
+/* Mission & Vision */
+
+.landing-mission-vision {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+  max-width: 1000px;
+  margin: 0 auto 85px;
+}
+
+.landing-info-card,
+.landing-why-card {
+  background: #ffffff;
+  border: 1px solid #e7ece5;
+  border-radius: 20px;
+  padding: 35px 30px;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(23, 75, 53, 0.045);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.landing-info-card:hover,
+.landing-why-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 30px rgba(23, 75, 53, 0.09);
+}
+
+.landing-card-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eaf2e9;
+  color: #174b35;
+  border-radius: 16px;
+}
+
+.landing-card-icon svg {
+  width: 27px;
+  height: 27px;
+}
+
+.landing-info-card h3,
+.landing-why-card h3 {
+  color: #174b35;
+  font-size: 21px;
+  font-weight: 800;
+  margin: 0 0 14px;
+}
+
+.landing-info-card p,
+.landing-why-card p {
+  color: #64746a;
+  font-size: 14px;
+  line-height: 2;
+  margin: 0;
+}
+
+/* Why Choose */
+
+.landing-why {
+  max-width: 1100px;
+  margin: 0 auto 80px;
+}
+
+.landing-why > h2 {
+  color: #174b35;
+  font-size: clamp(26px, 3vw, 34px);
+  margin-bottom: 35px;
+}
+
+.landing-why-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.landing-why-card {
+  padding: 30px 22px;
+}
+
+/* Contact */
+
+.landing-contact {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 45px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  background: #edf2ec;
+  border: 1px solid #e0e9df;
+  border-radius: 22px;
+  text-align: start;
+}
+
+.landing-contact-info h2 {
+  color: #174b35;
+  font-size: 25px;
+  margin: 0 0 10px;
+}
+
+.landing-contact-info p {
+  color: #64746a;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.landing-email-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 15px 20px;
+  background: #174b35;
+  color: #ffffff;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.landing-email-link:hover {
+  background: #246b4b;
+  transform: translateY(-2px);
+}
+
+.landing-email-link svg {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+}
+
+/* About Responsive */
+
+@media (max-width: 768px) {
+  .landing-about {
+    padding: 60px 6%;
+  }
+
+  .landing-about-intro {
+    font-size: 14px;
+    margin-bottom: 35px;
+  }
+
+  .landing-mission-vision {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-bottom: 60px;
+  }
+
+  .landing-why-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .landing-why {
+    margin-bottom: 60px;
+  }
+
+  .landing-info-card,
+  .landing-why-card {
+    padding: 28px 22px;
+  }
+
+  .landing-contact {
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px;
+    text-align: center;
+  }
+
+  .landing-email-link {
+    max-width: 100%;
+    font-size: 12px;
+    padding: 13px 15px;
+  }
+}
+
+@media (max-width: 380px) {
+  .landing-email-link {
+    gap: 7px;
+    font-size: 11px;
+  }
+}
+
