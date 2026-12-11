@@ -3068,3 +3068,20 @@ footer p {
   }
 }
 
+/* Product Store Name */
+.product-store-name {
+  color: #347653;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 6px 0 10px;
+  line-height: 1.5;
+  opacity: 1;
+}
+
+.product-store-name {
+  font-size: 14px !important;
+  font-weight: 600;
+  color: #287653;
+  margin: 8px 0 12px;
+  line-height: 1.5;
+}

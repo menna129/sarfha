@@ -1,6 +1,7 @@
 
 
 
+
 import Signup from "./pages/Signup";
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Link, useNavigate } from "react-router-dom";
@@ -234,41 +235,67 @@ useEffect(() => {
   let isMounted = true;
 
   async function loadProducts() {
-    const { data, error } = await supabase
-      .from("products")
-      .select("*")
-      .order("created_at", { ascending: false });
-      
+    const [
+      { data: productsData, error: productsError },
+      { data: suppliersData, error: suppliersError },
+    ] = await Promise.all([
+      supabase
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: false }),
 
-    if (error) {
-      console.error("Error loading products:", error.message);
+      supabase
+        .from("supplier_profiles")
+        .select("user_id, business_name_ar, business_name_en"),
+    ]);
+
+    if (productsError) {
+      console.error("Error loading products:", productsError.message);
+      return;
+    }
+
+    if (suppliersError) {
+      console.error("Error loading suppliers:", suppliersError.message);
       return;
     }
 
     if (isMounted) {
-      const formattedProducts = (data || [])
-        .filter((p) => p.supplier_id)
-        .map((p) => ({
-          ...p,
-          ar: p.name_ar || p.name,
-          oldPrice: Number(p.old_price || p.price),
-          price: Number(p.price),
-          categoryAr:
-  p.category === "Food"
-    ? "منتجات غذائية"
-    : p.category === "Beauty"
-    ? "تجميل وعناية"
-    : "أجهزة كهربائية",
+      const supplierMap = Object.fromEntries(
+        (suppliersData || []).map((supplier) => [
+          supplier.user_id,
+          supplier,
+        ])
+      );
 
-icon:
-  p.category === "Food"
-    ? "🥐"
-    : p.category === "Beauty"
-    ? "💄"
-    : "🔌",
+      const formattedProducts = (productsData || [])
+        .filter((product) => product.supplier_id)
+        .map((product) => {
+          const supplier = supplierMap[product.supplier_id];
 
-          image: p.image || "",
-        }));
+          return {
+            ...product,
+            ar: product.name_ar || product.name,
+            business_name_ar:
+              supplier?.business_name_ar || "متجر صرفها",
+            business_name_en:
+              supplier?.business_name_en || "Sarrafha Store",
+            oldPrice: Number(product.old_price || product.price),
+            price: Number(product.price),
+            categoryAr:
+              product.category === "Food"
+                ? "منتجات غذائية"
+                : product.category === "Beauty"
+                ? "تجميل وعناية"
+                : "أجهزة كهربائية",
+            icon:
+              product.category === "Food"
+                ? "🥐"
+                : product.category === "Beauty"
+                ? "💄"
+                : "🔌",
+            image: product.image || "",
+          };
+        });
 
       setDbProducts(formattedProducts);
     }
@@ -779,6 +806,12 @@ const groupedProducts = productCategoryOrder
 
               <h3>{isAr ? product.ar : product.name}</h3>
 
+              <p className="product-store-name">
+                {isAr
+                  ? (product.business_name_ar || "متجر صرفها")
+                  : (product.business_name_en || "Sarrafha Store")}
+              </p>
+
               <div className="price-row">
                 <strong>
                   {product.price} {isAr ? "ج.م" : "EGP"}
@@ -1072,76 +1105,58 @@ getProductImageSrc(selectedProduct.image)
 }
 
 function App() {
+
   useEffect(() => {
     testSupabaseConnection();
   }, []);
 
   const [authLoading, setAuthLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState(null);
-
 useEffect(() => {
   let isMounted = true;
-const loadUser = async (user) => {
-  if (!user) {
-    if (isMounted) {
-      setCurrentUser(null);
-      setAuthLoading(false);
-    }
 
-    localStorage.removeItem("sarfhaCurrentUser");
-    return;
+  async function checkAuth() {
+    try {
+      const { data, error } = await supabase.auth.getSession();
+
+      if (error) throw error;
+
+      const user = data.session?.user;
+
+      if (!user) {
+        if (isMounted) setCurrentUser(null);
+        return;
+      }
+
+      const { data: roleData, error: roleError } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (roleError) throw roleError;
+
+      if (isMounted) {
+        setCurrentUser({
+          ...user,
+          role: roleData?.role || user.user_metadata?.role || null,
+        });
+      }
+    } catch (error) {
+      console.error("Auth check error:", error.message);
+      if (isMounted) setCurrentUser(null);
+    } finally {
+      if (isMounted) setAuthLoading(false);
+    }
   }
-    const { data: roleData, error } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .single();
 
-    if (!isMounted) return;
-
-    if (
-      error ||
-      !roleData ||
-      !["customer", "supplier"].includes(roleData.role)
-    ) {
-      setCurrentUser(null);
-      localStorage.removeItem("sarfhaCurrentUser");
-      setAuthLoading(false);
-      return;
-    }
-
-    const loggedInUser = {
-      id: user.id,
-      name: user.user_metadata?.name || user.email,
-      email: user.email,
-      role: roleData.role,
-    };
-
-    setCurrentUser(loggedInUser);
-
-    localStorage.setItem(
-      "sarfhaCurrentUser",
-      JSON.stringify(loggedInUser)
-    );
-
-    setAuthLoading(false);
-  };
-
-  const {
-    data: { subscription },
-  } = supabase.auth.onAuthStateChange((event, session) => {
-    setTimeout(() => {
-      loadUser(session?.user || null);
-    }, 0);
-  });
+  checkAuth();
 
   return () => {
     isMounted = false;
-    subscription.unsubscribe();
   };
 }, []);
-
-  const [cart, setCart] = useState(() => {
+const [cart, setCart] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("sarrafha_cart")) || [];
     } catch (error) {
