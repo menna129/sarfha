@@ -1,6 +1,8 @@
 
 
 
+
+
 import { useState, useEffect } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { supabase } from "../supabase";
@@ -27,6 +29,11 @@ function MyOrders({ currentUser }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
+
+  const [supplierReviews, setSupplierReviews] = useState([]);
+const [reviewDrafts, setReviewDrafts] = useState({});
+const [submittingReview, setSubmittingReview] = useState(null);
+
 
   const statusLabels = {
     Pending: isAr ? "قيد المراجعة" : "Pending",
@@ -106,6 +113,21 @@ console.log("Products Map:", productsMap);
 console.log("Orders:", allOrders);
         }
 
+        let reviews = [];
+
+if (orderIds.length > 0) {
+  const { data: reviewsData, error: reviewsError } = await supabase
+    .from("supplier_reviews")
+    .select("id, order_id, supplier_id, rating, comment")
+    .in("order_id", orderIds);
+
+  if (reviewsError) throw reviewsError;
+
+  reviews = reviewsData || [];
+}
+
+setSupplierReviews(reviews);
+
         const ordersWithStatuses = allOrders.map((order) => {
           const items = (order.items || []).map((item) => {
             const supplierId = productsMap[String(item.id)];
@@ -115,11 +137,11 @@ console.log("Orders:", allOrders);
                 String(status.order_id) === String(order.id) &&
                 String(status.supplier_id) === String(supplierId)
             );
-
-            return {
-              ...item,
-              status: productStatus?.status || "Pending",
-            };
+return {
+  ...item,
+  supplier_id: supplierId,
+  status: productStatus?.status || "Pending",
+};
           });
 
           return {
@@ -148,6 +170,8 @@ console.log("Orders:", allOrders);
     const order = orders.find(
       (item) => String(item.id) === String(orderId)
     );
+
+
 
     const canDelete =
       order &&
@@ -219,6 +243,69 @@ console.log("Orders:", allOrders);
       );
     } finally {
       setDeletingId(null);
+    }
+  };
+
+
+
+
+  const handleSubmitReview = async (orderId, supplierId) => {
+    const reviewKey = `${orderId}_${supplierId}`;
+    const draft = reviewDrafts[reviewKey] || {};
+
+    if (!draft.rating) {
+      alert(isAr ? "اختاري عدد النجوم أولاً" : "Please select a rating first");
+      return;
+    }
+
+    try {
+      setSubmittingReview(reviewKey);
+
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+
+      if (!user || user.id !== currentUser.id) {
+        throw new Error("جلسة تسجيل الدخول غير متطابقة");
+      }
+
+      const { data, error: insertError } = await supabase
+        .from("supplier_reviews")
+        .insert({
+          order_id: orderId,
+          customer_id: user.id,
+          supplier_id: supplierId,
+          rating: draft.rating,
+          comment: (draft.comment || "").trim() || null,
+        })
+        .select("id, order_id, supplier_id, rating, comment")
+        .single();
+
+      if (insertError) throw insertError;
+
+      setSupplierReviews((previous) => [...previous, data]);
+      setReviewDrafts((previous) => ({
+        ...previous,
+        [reviewKey]: {},
+      }));
+
+      alert(isAr ? "تم إرسال تقييمك بنجاح" : "Your review was submitted successfully");
+    } catch (err) {
+      console.error("Submit review error:", err);
+
+      alert(
+        err.code === "23505"
+          ? isAr
+            ? "سبق لك تقييم هذا المورد في هذا الطلب"
+            : "You have already reviewed this supplier for this order"
+          : err.message ||
+            (isAr ? "حدث خطأ أثناء إرسال التقييم" : "Error submitting review")
+      );
+    } finally {
+      setSubmittingReview(null);
     }
   };
 
@@ -298,6 +385,7 @@ console.log("Orders:", allOrders);
           {statusLabels[item.status] || item.status}
         </p>
 
+
         <div className="order-progress">
           {[
             { step: 1, ar: "قيد المراجعة", en: "Pending" },
@@ -307,14 +395,14 @@ console.log("Orders:", allOrders);
             <div
               key={stage.step}
               className={`progress-step ${
-  getStatusStep(item.status) >= stage.step
-    ? "completed"
-    : ""
-} ${
-  getStatusStep(item.status) > stage.step
-    ? "connector-completed"
-    : ""
-}`}
+                getStatusStep(item.status) >= stage.step
+                  ? "completed"
+                  : ""
+              } ${
+                getStatusStep(item.status) > stage.step
+                  ? "connector-completed"
+                  : ""
+              }`}
             >
               <span className="progress-dot"></span>
               <small>{isAr ? stage.ar : stage.en}</small>
@@ -330,6 +418,124 @@ console.log("Orders:", allOrders);
       </span>
     </div>
   ))}
+</div>
+
+{/* Supplier Reviews */}
+<div className="supplier-reviews-section">
+  <h4>{isAr ? "تقييم الموردين" : "Rate Suppliers"}</h4>
+
+  {[...new Set(
+    order.items
+      .map((item) => item.supplier_id)
+      .filter(Boolean)
+  )].map((supplierId) => {
+    const supplierItems = order.items.filter(
+      (item) => item.supplier_id === supplierId
+    );
+
+    const supplierStatus = supplierItems[0]?.status;
+
+    const existingReview = supplierReviews.find(
+      (review) =>
+        String(review.order_id) === String(order.id) &&
+        review.supplier_id === supplierId
+    );
+
+    const reviewKey = `${order.id}_${supplierId}`;
+    const draft = reviewDrafts[reviewKey] || {};
+
+    return (
+      <div className="supplier-review-card" key={supplierId}>
+        {supplierStatus !== "Delivered" ? (
+          <p>
+            {isAr
+              ? "يمكنك تقييم المورد بعد استلام الطلب."
+              : "You can rate the supplier after receiving the order."}
+          </p>
+        ) : existingReview ? (
+          <div>
+            <p>
+              {isAr ? "تقييمك:" : "Your rating:"}{" "}
+              {"★".repeat(existingReview.rating)}
+              {"☆".repeat(5 - existingReview.rating)}
+            </p>
+
+            {existingReview.comment && <p>{existingReview.comment}</p>}
+
+            <small>
+              {isAr ? "تم إرسال تقييمك بالفعل" : "Review submitted"}
+            </small>
+          </div>
+        ) : (
+          <div>
+            <p>{isAr ? "قيم المورد" : "Rate this supplier"}</p>
+
+            <div className="review-stars">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() =>
+                    setReviewDrafts((previous) => ({
+                      ...previous,
+                      [reviewKey]: {
+                        ...previous[reviewKey],
+                        rating: star,
+                      },
+                    }))
+                  }
+                  style={{
+                    color:
+                      star <= (draft.rating || 0) ? "#f5a623" : "#aaa",
+                    fontSize: "28px",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                  }}
+                >
+                  ★
+                </button>
+              ))}
+            </div>
+
+            <textarea
+              placeholder={
+                isAr ? "تعليقك (اختياري)" : "Your comment (optional)"
+              }
+              value={draft.comment || ""}
+              onChange={(e) =>
+                setReviewDrafts((previous) => ({
+                  ...previous,
+                  [reviewKey]: {
+                    ...previous[reviewKey],
+                    comment: e.target.value,
+                  },
+                }))
+              }
+            />
+
+            <button
+              type="button"
+              disabled={
+                !draft.rating || submittingReview === reviewKey
+              }
+              onClick={() =>
+                handleSubmitReview(order.id, supplierId)
+              }
+            >
+              {submittingReview === reviewKey
+                ? isAr
+                  ? "جاري الإرسال..."
+                  : "Submitting..."
+                : isAr
+                  ? "إرسال التقييم"
+                  : "Submit Review"}
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  })}
 </div>
             </div>
           ))

@@ -374,13 +374,13 @@ const groupedProducts = productCategoryOrder
   <div className={`${isAr ? "app arabic" : "app english"} catalog-page`} dir={isAr ? "rtl" : "ltr"}>
 
 <header className={`navbar ${menuOpen ? "menu-open" : ""}`}>
-  <a className="brand" href="#home" onClick={() => setMenuOpen(false)}>
+  <Link className="brand" to="/" onClick={() => setMenuOpen(false)}>
     <span className="brand-icon">♻</span>
     <span>
       <strong>صرفها</strong>
       <small>Sarrafha</small>
     </span>
-  </a>
+  </Link>
 
   <button
     className="menu-toggle"
@@ -391,9 +391,9 @@ const groupedProducts = productCategoryOrder
     {menuOpen ? "✕" : "☰"}
   </button>
 <nav>
-  <a href="#home" onClick={() => setMenuOpen(false)}>
+  <Link to="/" onClick={() => setMenuOpen(false)}>
     {isAr ? "الرئيسية" : "Home"}
-  </a>
+  </Link>
 
   <Link to="/products" onClick={() => setMenuOpen(false)}>
     {isAr ? "المنتجات" : "Products"}
@@ -403,9 +403,9 @@ const groupedProducts = productCategoryOrder
     {isAr ? "الأدوية" : "Medicine"}
   </Link>
 
-  <a href="#about" onClick={() => setMenuOpen(false)}>
+  <Link to="/#landing-about" onClick={() => setMenuOpen(false)}>
     {isAr ? "عن صرفها" : "About Us"}
-  </a>
+  </Link>
 </nav>
   <div className="nav-actions">
     <button
@@ -696,6 +696,7 @@ const groupedProducts = productCategoryOrder
           </div>
         </section>
 
+
         <section className="products-section" id="products">
           <div className="section-heading">
             <div>
@@ -902,6 +903,15 @@ getProductImageSrc(selectedProduct.image)
             ? selectedProduct.ar
             : selectedProduct.name}
         </h2>
+
+        <p className="product-store-name" style={{ fontSize: "14px", fontWeight: 600, color: "#287653", margin: "8px 0 6px" }}>
+          {isAr
+            ? (selectedProduct.business_name_ar || "متجر صرفها")
+            : (selectedProduct.business_name_en || "Sarrafha Store")}
+        </p>
+        <p className="supplier-delivery-note" style={{ fontSize: "13px", color: "#527064", margin: "0 0 14px", fontWeight: 500 }}>
+          {isAr ? "مباشرة من المورد إلى العميل" : "Directly from Supplier to Customer"}
+        </p>
 
         <div className="price-row">
           <strong>
@@ -1182,7 +1192,7 @@ const [cart, setCart] = useState(() => {
 
 
 <Routes>
-  <Route path="/" element={<LandingPage />} />
+  <Route path="/" element={<LandingPage currentUser={currentUser} />} />
 
   <Route
     path="/products"

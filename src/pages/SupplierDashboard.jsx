@@ -1,5 +1,6 @@
 
 
+
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import "./SupplierDashboard.css";
@@ -30,6 +31,10 @@ const [orderStatuses, setOrderStatuses] = useState({});
 const [updatingOrder, setUpdatingOrder] = useState(null);
 const [openStatusOrder, setOpenStatusOrder] = useState(null);
 const [salesPeriod, setSalesPeriod] = useState("all");
+const [supplierReviews, setSupplierReviews] = useState([]);
+const [loadingReviews, setLoadingReviews] = useState(true);
+const [reviewsError, setReviewsError] = useState("");
+
 
 useEffect(() => {
   const fetchSupplierProducts = async () => {
@@ -102,6 +107,46 @@ setOrderStatuses(statusesMap);
 
   fetchSupplierOrders();
 }, []);
+
+useEffect(() => {
+  const fetchSupplierReviews = async () => {
+    try {
+      setLoadingReviews(true);
+      setReviewsError("");
+
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!user) {
+        setSupplierReviews([]);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("supplier_reviews")
+        .select("id, order_id, rating, comment, created_at")
+        .eq("supplier_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      setSupplierReviews(data || []);
+    } catch (error) {
+      console.error("Error loading supplier reviews:", error);
+      setReviewsError(
+        isAr
+          ? "حدث خطأ أثناء تحميل التقييمات"
+          : "There was an error loading reviews"
+      );
+    } finally {
+      setLoadingReviews(false);
+    }
+  };
+
+  fetchSupplierReviews();
+}, [isAr]);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -991,6 +1036,86 @@ return (
 
   </section>
 )}
+  {activeSection === "reviews" && (
+    <section className="supplier-card supplier-reviews-dashboard">
+      <h2>{isAr ? "تقييمات العملاء" : "Customer Reviews"}</h2>
+
+      {loadingReviews ? (
+        <p>{isAr ? "جاري تحميل التقييمات..." : "Loading reviews..."}</p>
+      ) : reviewsError ? (
+        <p className="supplier-reviews-error">{reviewsError}</p>
+      ) : supplierReviews.length === 0 ? (
+        <div className="supplier-reviews-empty">
+          <p>{isAr ? "لسه مفيش تقييمات لمنتجاتك." : "You don't have any reviews yet."}</p>
+        </div>
+      ) : (
+        <>
+          <div className="supplier-review-summary">
+            <strong>
+              {(
+                supplierReviews.reduce(
+                  (total, review) => total + Number(review.rating || 0),
+                  0
+                ) / supplierReviews.length
+              ).toFixed(1)}
+              <span>/ 5</span>
+            </strong>
+            <div className="supplier-review-summary-stars" aria-label="Average rating">
+              {"★".repeat(Math.round(
+                supplierReviews.reduce(
+                  (total, review) => total + Number(review.rating || 0),
+                  0
+                ) / supplierReviews.length
+              ))}
+              {"☆".repeat(5 - Math.round(
+                supplierReviews.reduce(
+                  (total, review) => total + Number(review.rating || 0),
+                  0
+                ) / supplierReviews.length
+              ))}
+            </div>
+            <small>
+              {supplierReviews.length}{" "}
+              {isAr
+                ? supplierReviews.length === 1 ? "تقييم" : "تقييمات"
+                : supplierReviews.length === 1 ? "review" : "reviews"}
+            </small>
+          </div>
+
+          <div className="supplier-reviews-list">
+            {supplierReviews.map((review) => (
+              <article className="supplier-dashboard-review" key={review.id}>
+                <div className="supplier-dashboard-review-top">
+                  <strong>
+                    {isAr ? "طلب رقم: " : "Order #"}
+                    {review.order_id}
+                  </strong>
+                  <span className="supplier-dashboard-review-date">
+                    {review.created_at
+                      ? new Date(review.created_at).toLocaleDateString(
+                          isAr ? "ar-EG" : "en-US",
+                          { year: "numeric", month: "short", day: "numeric" }
+                        )
+                      : ""}
+                  </span>
+                </div>
+
+                <div className="supplier-dashboard-review-stars" aria-label={`${review.rating} out of 5 stars`}>
+                  {"★".repeat(Number(review.rating || 0))}
+                  {"☆".repeat(5 - Number(review.rating || 0))}
+                </div>
+
+                <p className="supplier-dashboard-review-comment">
+                  {review.comment || (isAr ? "لم يكتب العميل تعليقًا." : "The customer did not leave a comment.")}
+                </p>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  )}
+
   {activeSection === "orders" && (
     <section className="supplier-card">
       <h2>{isAr ? "طلبات العملاء" : "Customer Orders"}</h2>

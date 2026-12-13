@@ -119,6 +119,15 @@ function SupplierLayout({ currentUser, onLogout, isAr = true }) {
   {isAr ? "تحليل المبيعات" : "Sales Analytics"}
 </button>
 
+<button
+  className={activeSection === "reviews" ? "active" : ""}
+  onClick={() =>
+    navigateAndClose("/supplier-dashboard?section=reviews")
+  }
+>
+  {isAr ? "تقييمات العملاء" : "Customer Reviews"}
+</button>
+
         <div className="sidebar-bottom-actions">
           <button onClick={() => navigateAndClose("/")}>
             {isAr ? "العودة للرئيسية" : "Back to Home"}

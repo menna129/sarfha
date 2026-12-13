@@ -411,3 +411,149 @@
   background: #91d65a;
 }
 
+
+/* ==============================
+   Supplier Reviews - Sarfha
+================================ */
+
+.supplier-reviews-section {
+  margin-top: 25px;
+  padding: 22px;
+  background: #f8faf5;
+  border: 1px solid #e4eddf;
+  border-radius: 14px;
+  direction: rtl;
+}
+
+.supplier-reviews-section h4 {
+  color: #103c2d;
+  font-size: 19px;
+  font-weight: 800;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e3eadf;
+}
+
+.supplier-review-card {
+  background: #fff;
+  border: 1px solid #e8eee4;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 14px;
+  box-shadow: 0 3px 12px rgba(16, 60, 45, 0.04);
+}
+
+.supplier-review-card p {
+  color: #173d30;
+  font-size: 15px;
+  margin: 8px 0 12px;
+  line-height: 1.8;
+}
+
+.supplier-review-card small {
+  display: block;
+  color: #5c8b43;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+/* Rating Stars */
+.review-stars {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  direction: ltr;
+  margin: 12px 0 18px;
+}
+
+.review-stars button {
+  padding: 0;
+  font-size: 32px !important;
+  color: #d5dacf;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.review-stars button:hover {
+  transform: scale(1.18);
+}
+
+/* Review Comment */
+.supplier-review-card textarea {
+  display: block;
+  width: 100%;
+  min-height: 95px;
+  padding: 13px 15px;
+  margin: 12px 0 16px;
+  border: 1px solid #dce6d7;
+  border-radius: 10px;
+  background: #fcfdfb;
+  color: #173d30;
+  font-family: "Cairo", sans-serif;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.supplier-review-card textarea:focus {
+  border-color: #91d65a;
+  box-shadow: 0 0 0 3px rgba(145, 214, 90, 0.15);
+}
+
+.supplier-review-card textarea::placeholder {
+  color: #9aa69a;
+}
+
+/* Submit Review */
+.supplier-review-card > div > button {
+  background: #103c2d;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 11px 25px;
+  font-family: "Cairo", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.supplier-review-card > div > button:hover:not(:disabled) {
+  background: #1c573e;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(16, 60, 45, 0.15);
+}
+
+.supplier-review-card > div > button:disabled {
+  background: #aab8a7;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .supplier-reviews-section {
+    padding: 15px;
+  }
+
+  .supplier-review-card {
+    padding: 15px;
+  }
+
+  .supplier-review-section h4 {
+    font-size: 17px;
+  }
+
+  .review-stars button {
+    font-size: 29px !important;
+  }
+
+  .supplier-review-card > div > button {
+    width: 100%;
+  }
+}
+
