@@ -24,7 +24,9 @@ import {
   Wallet,
   Handshake,
   Target,
-  Eye
+  Eye,
+  Heart,
+  Bell
 } from "lucide-react";
 import LandingPage from "./pages/LandingPage";
 
@@ -230,6 +232,158 @@ const [supplierProducts] = useState(() => {
 });
 
 const [dbProducts, setDbProducts] = useState([]);
+const [supplierRatings, setSupplierRatings] = useState({});
+
+const [supplierReviews, setSupplierReviews] = useState([]);
+const [selectedSupplierId, setSelectedSupplierId] = useState(null);
+const favoriteStorageKey = `sarfha_favorites_${currentUser?.id || "guest"}`;
+const [favoriteIds, setFavoriteIds] = useState(() => {
+  try {
+    return JSON.parse(localStorage.getItem(favoriteStorageKey) || "[]");
+  } catch {
+    return [];
+  }
+});
+const [showFavorites, setShowFavorites] = useState(false);
+const [notifications, setNotifications] = useState([]);
+const [showNotifications, setShowNotifications] = useState(false);
+
+// Keep favorites separate for each signed-in account.
+useEffect(() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(favoriteStorageKey) || "[]");
+    setFavoriteIds(Array.isArray(saved) ? saved : []);
+  } catch {
+    setFavoriteIds([]);
+  }
+}, [favoriteStorageKey]);
+
+useEffect(() => {
+  try {
+    localStorage.setItem(favoriteStorageKey, JSON.stringify(favoriteIds));
+  } catch (error) {
+    console.error("Could not save favorites:", error);
+  }
+}, [favoriteIds, favoriteStorageKey]);
+
+function toggleFavorite(product) {
+  setFavoriteIds((current) => {
+    const exists = current.some((id) => String(id) === String(product.id));
+    return exists
+      ? current.filter((id) => String(id) !== String(product.id))
+      : [...current, product.id];
+  });
+}
+
+async function markNotificationRead(notificationId) {
+  if (!currentUser?.id) return;
+
+  const { error } = await supabase
+    .from("notifications")
+    .update({ is_read: true })
+    .eq("id", notificationId)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    console.error("Could not mark notification as read:", error.message);
+    return;
+  }
+
+  setNotifications((current) => current.map((item) =>
+    String(item.id) === String(notificationId) ? { ...item, is_read: true } : item
+  ));
+}
+
+useEffect(() => {
+  let isMounted = true;
+  let channel;
+
+  async function loadNotifications() {
+    if (!currentUser?.id || currentUser.role !== "customer") {
+      if (isMounted) setNotifications([]);
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("notifications")
+      .select("id, user_id, title_ar, title_en, message_ar, message_en, product_id, is_read, created_at")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Error loading notifications:", error.message);
+      return;
+    }
+    if (isMounted) setNotifications(data || []);
+  }
+
+  loadNotifications();
+
+  if (currentUser?.id && currentUser.role === "customer") {
+    channel = supabase
+      .channel(`customer-notifications-${currentUser.id}`)
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "notifications",
+        filter: `user_id=eq.${currentUser.id}`,
+      }, (payload) => {
+        if (isMounted) {
+          setNotifications((current) => [payload.new, ...current]);
+        }
+      })
+      .subscribe();
+  }
+
+  return () => {
+    isMounted = false;
+    if (channel) supabase.removeChannel(channel);
+  };
+}, [currentUser?.id, currentUser?.role]);
+
+useEffect(() => {
+  let isMounted = true;
+
+  async function loadSupplierRatings() {
+    const { data, error } = await supabase
+      .from("supplier_reviews")
+      .select("id, supplier_id, rating, comment, created_at");
+
+    if (error) {
+      console.error("Error loading supplier ratings:", error.message);
+      return;
+    }
+
+    if (isMounted) {
+      setSupplierReviews(data || []);
+    }
+
+    const ratingsMap = {};
+    (data || []).forEach((review) => {
+      if (!review.supplier_id) return;
+
+      if (!ratingsMap[review.supplier_id]) {
+        ratingsMap[review.supplier_id] = { total: 0, count: 0 };
+      }
+
+      ratingsMap[review.supplier_id].total += Number(review.rating) || 0;
+      ratingsMap[review.supplier_id].count += 1;
+    });
+
+    Object.keys(ratingsMap).forEach((supplierId) => {
+      const item = ratingsMap[supplierId];
+      item.average = item.count ? item.total / item.count : 0;
+    });
+
+    if (isMounted) setSupplierRatings(ratingsMap);
+  }
+
+  loadSupplierRatings();
+
+  return () => {
+    isMounted = false;
+  };
+}, []);
 
 useEffect(() => {
   let isMounted = true;
@@ -337,11 +491,15 @@ const categoryProducts =
     : allProducts.filter((p) => p.category === category);
 
 const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
-const filteredProducts = categoryProducts.filter((product) =>
-  [product.name, product.ar, product.category, product.categoryAr]
+const filteredProducts = categoryProducts.filter((product) => {
+  const matchesSearch = [product.name, product.ar, product.category, product.categoryAr]
     .filter(Boolean)
-    .some((value) => value.toLocaleLowerCase().includes(normalizedSearch))
-);
+    .some((value) => value.toLocaleLowerCase().includes(normalizedSearch));
+  const matchesFavorites = !showFavorites || favoriteIds.some(
+    (id) => String(id) === String(product.id)
+  );
+  return matchesSearch && matchesFavorites;
+});
 
 const productCategoryOrder = ["Food", "Electronics", "Beauty", "Kids", "Medicine"];
 
@@ -418,6 +576,108 @@ const groupedProducts = productCategoryOrder
       {isAr ? "EN" : "عربي"}
     </button>
 
+    {currentUser?.role !== "supplier" && (
+      <>
+        <button
+          type="button"
+          className="language-btn"
+          onClick={() => {
+            setShowFavorites((value) => !value);
+            setCategory("All");
+            setSearchTerm("");
+            setMenuOpen(false);
+            document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+          }}
+          aria-label={isAr ? "عرض المفضلة" : "Show favorites"}
+          title={isAr ? "مفضلتي" : "My Favorites"}
+        >
+          {isAr ? "المفضلة" : "Favorites"} ({favoriteIds.length})
+        </button>
+
+        <div className="notification-wrap" style={{ position: "relative" }}>
+          <button
+            type="button"
+            className="language-btn notification-trigger"
+            onClick={() => setShowNotifications((value) => !value)}
+            aria-label={isAr ? "الإشعارات" : "Notifications"}
+            title={isAr ? "الإشعارات" : "Notifications"}
+          >
+            <Bell size={18} />
+            <span>{isAr ? "الإشعارات" : "Alerts"}</span>
+            {notifications.filter((item) => !item.is_read).length > 0 && (
+              <span className="notification-count">
+                {notifications.filter((item) => !item.is_read).length}
+              </span>
+            )}
+          </button>
+
+          {showNotifications && (
+            <div
+              className="notification-dropdown"
+              dir={isAr ? "rtl" : "ltr"}
+              style={{
+                position: "absolute",
+                top: "calc(100% + 10px)",
+                insetInlineEnd: 0,
+                width: "min(340px, 85vw)",
+                maxHeight: "380px",
+                overflowY: "auto",
+                zIndex: 1200,
+                background: "#fff",
+                border: "1px solid #e1e9dc",
+                borderRadius: "14px",
+                boxShadow: "0 12px 35px rgba(0,0,0,.14)",
+                padding: "14px",
+                color: "#173d30"
+              }}
+            >
+              <strong>{isAr ? "إشعارات العروض" : "Offer Notifications"}</strong>
+              {notifications.length === 0 ? (
+                <p style={{ margin: "14px 0 4px", color: "#718078", fontSize: "13px" }}>
+                  {isAr ? "مفيش إشعارات جديدة حاليًا." : "No notifications yet."}
+                </p>
+              ) : notifications.map((notification) => (
+                <button
+                  type="button"
+                  key={notification.id}
+                  onClick={() => {
+                    markNotificationRead(notification.id);
+                    const relatedProduct = allProducts.find(
+                      (product) => String(product.id) === String(notification.product_id)
+                    );
+                    if (relatedProduct) setSelectedProduct(relatedProduct);
+                    setShowNotifications(false);
+                  }}
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    textAlign: "start",
+                    border: 0,
+                    borderRadius: "9px",
+                    padding: "10px",
+                    marginTop: "8px",
+                    background: notification.is_read ? "#f7f8f5" : "#edf5e9",
+                    color: "inherit",
+                    cursor: "pointer"
+                  }}
+                >
+                  <strong style={{ display: "block", fontSize: "13px" }}>
+                    {isAr ? (notification.title_ar || "عرض جديد") : (notification.title_en || "New offer")}
+                  </strong>
+                  <span style={{ display: "block", fontSize: "12px", marginTop: "4px" }}>
+                    {isAr ? (notification.message_ar || "") : (notification.message_en || "")}
+                  </span>
+                  <small style={{ color: "#718078" }}>
+                    {notification.created_at ? new Date(notification.created_at).toLocaleDateString(isAr ? "ar-EG" : "en-US") : ""}
+                  </small>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </>
+    )}
+
     <button
       className="cart-btn"
       onClick={() => {
@@ -453,7 +713,7 @@ const groupedProducts = productCategoryOrder
   </div>
 </header>
 
-<section id="mobile-categories" className="mobile-discovery" aria-label={isAr ? "البحث والتصنيفات" : "Search and categories"}>
+{!showFavorites && <section id="mobile-categories" className="mobile-discovery" aria-label={isAr ? "البحث والتصنيفات" : "Search and categories"}>
   <div className="catalog-welcome">
     <span className="catalog-welcome-kicker">{isAr ? "تسوّق بذكاء مع صرفها" : "SMARTER SHOPPING WITH SARFHA"}</span>
     <h1>{isAr ? "كل اللي محتاجاه.. في مكان واحد" : "Everything you need, in one place"}</h1>
@@ -525,7 +785,7 @@ const groupedProducts = productCategoryOrder
       </button>
     ))}
   </div>
-</section>
+</section>}
 
   {showCart && (
     <div className="modal-overlay">
@@ -547,13 +807,31 @@ const groupedProducts = productCategoryOrder
   <button
     type="button"
     className="quantity-btn"
-    onClick={() =>
-      setCart(cart.map((p, i) =>
-        i === index
-          ? { ...p, quantity: (p.quantity || 1) + 1 }
-          : p
-      ))
-    }
+    
+onClick={() => {
+      const availableStock = Number(item.availableStock);
+
+      if (
+        Number.isFinite(availableStock) &&
+        item.quantity >= availableStock
+      ) {
+        alert(
+          isAr
+            ? `الكمية المتاحة ${availableStock} فقط`
+            : `Only ${availableStock} items are available`
+        );
+        return;
+      }
+
+      setCart((currentCart) =>
+        currentCart.map((cartItem, cartIndex) =>
+          cartIndex === index
+            ? { ...cartItem, quantity: (Number(cartItem.quantity) || 1) + 1 }
+            : cartItem
+        )
+      );
+    }}
+
     aria-label="Increase quantity"
   >
     +
@@ -698,7 +976,7 @@ const groupedProducts = productCategoryOrder
 
 
         <section className="products-section" id="products">
-          <div className="section-heading">
+          {!showFavorites && <div className="section-heading">
             <div>
               <span className="eyebrow">{isAr ? "اختيارات تستاهل" : "WORTH A LOOK"}</span>
               <h2>{isAr ? "كتالوج المنتجات حسب الأقسام" : "Product Catalog by Category"}</h2>
@@ -714,8 +992,8 @@ const groupedProducts = productCategoryOrder
                 aria-label={isAr ? "ابحث عن منتج" : "Search products"}
               />
             </div>
-          </div>
-<div className="filters">
+          </div>}
+{!showFavorites && <div className="filters">
   {[
     ["All", isAr ? "الكل" : "All"],
     ["Food", isAr ? "الأغذية" : "Food"],
@@ -740,55 +1018,93 @@ const groupedProducts = productCategoryOrder
       {label}
     </button>
   ))}
-</div>
+</div>}
 
-          <div className="browse-sections-heading">
-            <div>
-              <span className="eyebrow">{isAr ? "اكتشف عروض صرفها" : "DISCOVER SARFHA OFFERS"}</span>
-              <h2>{isAr ? "تسوّق حسب القسم" : "Shop by Category"}</h2>
+          {showFavorites && (
+            <div className="browse-sections-heading">
+              <div>
+                <span className="eyebrow">{isAr ? "قائمتك الخاصة" : "YOUR SAVED LIST"}</span>
+                <h2>{isAr ? "منتجاتي المفضلة" : "My Favorites"}</h2>
+                <p>{isAr ? `${filteredProducts.length} منتج محفوظ` : `${filteredProducts.length} saved products`}</p>
+              </div>
             </div>
-          </div>
-
+          )}
+{!showFavorites && (
+  <div className="browse-sections-heading">
+    <div>
+      <span className="eyebrow">
+        {isAr ? "اكتشف عروض صرفها" : "DISCOVER SARFHA OFFERS"}
+      </span>
+      <h2>{isAr ? "تسوّق حسب القسم" : "Shop by Category"}</h2>
+    </div>
+  </div>
+)}
 <div className="product-category-groups">
-  {groupedProducts.map((group) => (
+  {groupedProducts.filter((group) => !showFavorites || group.items.length > 0).map((group) => (
     <section className="product-category-group" key={group.key}>
-      <div className="product-category-heading">
-        <h3>{group.title}</h3>
-
-        <button
-          type="button"
-          className="view-category-products"
-          onClick={() => {
-            if (group.key === "Medicine") {
-              navigate("/medicine");
-              return;
-            }
-
-            setCategory(group.key);
-            setSearchTerm("");
-            document.getElementById("products")?.scrollIntoView({
-              behavior: "smooth",
-            });
-          }}
-        >
-          {group.key === "Medicine"
-            ? (isAr ? "عرض الأدوية ←" : "View Medicine →")
-            : (isAr ? "عرض كل منتجات القسم ←" : "View all category products →")}
-        </button>
-      </div>
-
+      {!showFavorites && (
+        <div className="product-category-heading">
+          <h3>{group.title}</h3>
+          <button
+            type="button"
+            className="view-category-products"
+            onClick={() => {
+              if (group.key === "Medicine") {
+                navigate("/medicine");
+                return;
+              }
+              setCategory(group.key);
+              setSearchTerm("");
+              document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+            }}
+          >
+            {group.key === "Medicine"
+              ? (isAr ? "عرض الأدوية ←" : "View Medicine →")
+              : (isAr ? "عرض كل منتجات القسم ←" : "View all category products →")}
+          </button>
+        </div>
+      )}
       <div className="product-grid">
-        {(category === group.key
+        {(showFavorites || category === group.key
           ? group.items
           : group.items.slice(0, 3)
         ).map((product) => (
           <article className="product-card" key={product.id}>
-            <div className="product-image">
+            <div className="product-image" style={{ position: "relative" }}>
               <img
                 className="product-photo"
                 src={getProductImageSrc(product.image)}
                 alt={isAr ? product.ar : product.name}
               />
+
+              <button
+                type="button"
+                onClick={() => toggleFavorite(product)}
+                aria-label={favoriteIds.some((id) => String(id) === String(product.id))
+                  ? (isAr ? "إزالة من المفضلة" : "Remove from favorites")
+                  : (isAr ? "إضافة للمفضلة" : "Add to favorites")}
+                title={favoriteIds.some((id) => String(id) === String(product.id))
+                  ? (isAr ? "إزالة من المفضلة" : "Remove from favorites")
+                  : (isAr ? "إضافة للمفضلة" : "Add to favorites")}
+                style={{
+                  position: "absolute",
+                  top: "12px",
+                  insetInlineEnd: "12px",
+                  zIndex: 2,
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  border: "1px solid #e4e9e2",
+                  background: "#fff",
+                  color: favoriteIds.some((id) => String(id) === String(product.id)) ? "#d94b62" : "#527064",
+                  display: "grid",
+                  placeItems: "center",
+                  cursor: "pointer",
+                  boxShadow: "0 2px 8px rgba(0,0,0,.10)"
+                }}
+              >
+                <Heart size={19} fill={favoriteIds.some((id) => String(id) === String(product.id)) ? "currentColor" : "none"} />
+              </button>
 
               {product.discount && (
                 <span className="product-discount">
@@ -813,6 +1129,57 @@ const groupedProducts = productCategoryOrder
                   : (product.business_name_en || "Sarrafha Store")}
               </p>
 
+              {(() => {
+                const supplierId = product.supplier_id || product.supplierId;
+                const rating = supplierId ? supplierRatings[supplierId] : null;
+
+                return (
+                  <button
+                    type="button"
+                    className="product-supplier-rating"
+                    onClick={() => {
+                      if (supplierId) setSelectedSupplierId(supplierId);
+                    }}
+                    disabled={!supplierId}
+                    aria-label={isAr ? "عرض تقييمات المورد" : "View supplier reviews"}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      margin: "5px 0 10px",
+                      padding: 0,
+                      fontSize: "13px",
+                      color: "#527064",
+                      background: "transparent",
+                      border: "none",
+                      fontFamily: "inherit",
+                      textAlign: "start",
+                      cursor: supplierId ? "pointer" : "default",
+                    }}
+                  >
+                    {rating?.count > 0 ? (
+                      <>
+                        <span style={{ color: "#f5b323", letterSpacing: "1px" }}>
+                          {"★".repeat(Math.round(rating.average))}
+                          {"☆".repeat(5 - Math.round(rating.average))}
+                        </span>
+                        <strong style={{ color: "#244d3c" }}>
+                          {rating.average.toFixed(1)}/5
+                        </strong>
+                        <span>
+                          ({rating.count} {isAr ? "تقييم" : "reviews"})
+                        </span>
+                        <span>{isAr ? "عرض التقييمات" : "View reviews"}</span>
+                      </>
+                    ) : (
+                      <span>
+                        {isAr ? "لا توجد تقييمات للمورد بعد" : "No supplier ratings yet"}
+                      </span>
+                    )}
+                  </button>
+                );
+              })()}
+
               <div className="price-row">
                 <strong>
                   {product.price} {isAr ? "ج.م" : "EGP"}
@@ -828,6 +1195,24 @@ const groupedProducts = productCategoryOrder
               <p className="expiry">
                 ⏳ {isAr ? "الصلاحية / الحالة:" : "Expiry / Condition:"} {product.expiry}
               </p>
+
+              {product.quantity !== undefined && product.quantity !== null && (
+                <p
+                  className={`product-stock ${Number(product.quantity) <= 0 ? "out-of-stock" : ""}`}
+                  style={{
+                    color: Number(product.quantity) <= 0 ? "#b42318" : "#287653",
+                    fontSize: "13px",
+                    fontWeight: 700,
+                    margin: "8px 0",
+                  }}
+                >
+                  {Number(product.quantity) > 0
+                    ? (isAr
+                        ? `الكمية المتاحة: ${product.quantity}`
+                        : `Available: ${product.quantity}`)
+                    : (isAr ? "نفد المخزون" : "Out of stock")}
+                </p>
+              )}
 
               <button
                 className="buy-btn"
@@ -850,6 +1235,11 @@ const groupedProducts = productCategoryOrder
     </section>
   ))}
         
+  {showFavorites && filteredProducts.length === 0 && (
+    <p className="no-products-message">
+      {isAr ? "لسه مفيش منتجات في المفضلة. اضغطي على القلب لحفظ المنتجات." : "No favorites yet. Tap the heart to save products."}
+    </p>
+  )}
   {groupedProducts.length === 0 && (
     <p className="no-products-message">
       {isAr
@@ -859,6 +1249,95 @@ const groupedProducts = productCategoryOrder
   )}
 </div>
 </section>
+{selectedSupplierId && (
+  <div
+    className="modal-overlay"
+    onClick={() => setSelectedSupplierId(null)}
+  >
+    <div
+      className="product-modal supplier-reviews-modal"
+      onClick={(event) => event.stopPropagation()}
+      style={{ maxHeight: "80vh", overflowY: "auto" }}
+      role="dialog"
+      aria-modal="true"
+      aria-label={isAr ? "تقييمات المورد" : "Supplier reviews"}
+    >
+      <button
+        type="button"
+        className="modal-close"
+        onClick={() => setSelectedSupplierId(null)}
+        aria-label={isAr ? "إغلاق" : "Close"}
+      >
+        ×
+      </button>
+
+      <h2>{isAr ? "تقييمات المورد" : "Supplier Reviews"}</h2>
+
+      {(() => {
+        const reviews = supplierReviews
+          .filter(
+            (review) =>
+              String(review.supplier_id) === String(selectedSupplierId)
+          )
+          .sort(
+            (a, b) =>
+              new Date(b.created_at || 0) - new Date(a.created_at || 0)
+          );
+
+        const rating = supplierRatings[selectedSupplierId];
+
+        return (
+          <>
+            {rating?.count > 0 && (
+              <div style={{ marginBottom: "18px", textAlign: "center" }}>
+                <strong style={{ fontSize: "25px", color: "#244d3c" }}>
+                  {rating.average.toFixed(1)}/5
+                </strong>
+                <div style={{ color: "#f5b323", fontSize: "24px" }}>
+                  {"★".repeat(Math.round(rating.average))}
+                  {"☆".repeat(5 - Math.round(rating.average))}
+                </div>
+                <small>
+                  {rating.count} {isAr ? "تقييم" : "reviews"}
+                </small>
+              </div>
+            )}
+
+            {reviews.length === 0 ? (
+              <p>
+                {isAr
+                  ? "لا توجد تقييمات أو تعليقات لهذا المورد حتى الآن."
+                  : "This supplier has no reviews yet."}
+              </p>
+            ) : (
+              reviews.map((review) => (
+                <div className="supplier-review-card" key={review.id}>
+                  <div style={{ color: "#f5b323", fontSize: "22px" }}>
+                    {"★".repeat(Number(review.rating) || 0)}
+                    {"☆".repeat(5 - (Number(review.rating) || 0))}
+                  </div>
+                  <strong>{review.rating}/5</strong>
+                  <p>
+                    {review.comment ||
+                      (isAr ? "بدون تعليق" : "No comment")}
+                  </p>
+                  {review.created_at && (
+                    <small>
+                      {new Date(review.created_at).toLocaleDateString(
+                        isAr ? "ar-EG" : "en-US"
+                      )}
+                    </small>
+                  )}
+                </div>
+              ))
+            )}
+          </>
+        );
+      })()}
+    </div>
+  </div>
+)}
+
 {selectedProduct && (
   <div className="modal-overlay">
     <div className="product-modal">
@@ -927,41 +1406,104 @@ getProductImageSrc(selectedProduct.image)
           {selectedProduct.expiry}
         </p>
 
+        {selectedProduct.quantity !== undefined && selectedProduct.quantity !== null && (
+          <p
+            className={`product-stock ${Number(selectedProduct.quantity) <= 0 ? "out-of-stock" : ""}`}
+            style={{
+              color: Number(selectedProduct.quantity) <= 0 ? "#b42318" : "#287653",
+              fontSize: "13px",
+              fontWeight: 700,
+              margin: "10px 0",
+            }}
+          >
+            {Number(selectedProduct.quantity) > 0
+              ? (isAr
+                  ? `الكمية المتاحة: ${selectedProduct.quantity}`
+                  : `Available: ${selectedProduct.quantity}`)
+              : (isAr ? "نفد المخزون" : "Out of stock")}
+          </p>
+        )}
+
         <p>
           {isAr
             ? "منتج متاح ضمن عروض صرفها. اغتنم الفرصة ووفر في مشترياتك."
             : "Available through Sarfha offers. Shop smart and save."}
             </p>
      <button
-  className="buy-btn"
-  onClick={() => {
-    if (!currentUser) {
-      navigate("/login");
-      return;
-    }
+          className="buy-btn"
+          disabled={
+            selectedProduct.quantity !== undefined &&
+            selectedProduct.quantity !== null &&
+            Number(selectedProduct.quantity) <= 0
+          }
+          onClick={() => {
+            if (!currentUser) {
+              navigate("/login");
+              return;
+            }
 
-    setCart((currentCart) => {
-      const existing = currentCart.find(
-        (item) => item.id === selectedProduct.id
-      );
+            const hasStockLimit =
+              selectedProduct.quantity !== undefined &&
+              selectedProduct.quantity !== null &&
+              Number.isFinite(Number(selectedProduct.quantity));
+            const availableStock = hasStockLimit
+              ? Number(selectedProduct.quantity)
+              : null;
 
-      if (existing) {
-        return currentCart.map((item) =>
-          item.id === selectedProduct.id
-            ? { ...item, quantity: (item.quantity || 1) + 1 }
-            : item
-        );
-      }
+            if (hasStockLimit && availableStock <= 0) {
+              alert(isAr ? "عذرًا، المنتج نفد من المخزون" : "Sorry, this product is out of stock");
+              return;
+            }
 
-      return [...currentCart, { ...selectedProduct, quantity: 1 }];
-    });
+            const existing = cart.find(
+              (item) => String(item.id) === String(selectedProduct.id)
+            );
+            const currentQuantity = existing
+              ? Number(existing.quantity) || 1
+              : 0;
 
-    alert(isAr ? "تمت الإضافة للسلة" : "Added to cart");
-    setSelectedProduct(null);
-  }}
->
-  {isAr ? "أضف إلى السلة" : "Add to Cart"}
-</button>
+            if (hasStockLimit && currentQuantity >= availableStock) {
+              alert(
+                isAr
+                  ? `عذرًا، المتاح ${availableStock} فقط وقد أضفتِه بالفعل إلى السلة.`
+                  : `Sorry, only ${availableStock} available and you already added it to your cart.`
+              );
+              return;
+            }
+
+            if (existing) {
+              setCart((currentCart) =>
+                currentCart.map((item) =>
+                  String(item.id) === String(selectedProduct.id)
+                    ? {
+                        ...item,
+                        quantity: currentQuantity + 1,
+                        ...(hasStockLimit ? { availableStock } : {}),
+                      }
+                    : item
+                )
+              );
+            } else {
+              setCart((currentCart) => [
+                ...currentCart,
+                {
+                  ...selectedProduct,
+                  quantity: 1,
+                  ...(hasStockLimit ? { availableStock } : {}),
+                },
+              ]);
+            }
+
+            alert(isAr ? "تمت الإضافة للسلة" : "Added to cart");
+            setSelectedProduct(null);
+          }}
+        >
+          {selectedProduct.quantity !== undefined &&
+          selectedProduct.quantity !== null &&
+          Number(selectedProduct.quantity) <= 0
+            ? (isAr ? "نفد المخزون" : "Out of Stock")
+            : (isAr ? "أضف إلى السلة" : "Add to Cart")}
+        </button>
 
         <button
           className="modal-back"
