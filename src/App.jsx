@@ -716,7 +716,7 @@ const groupedProducts = productCategoryOrder
 {!showFavorites && <section id="mobile-categories" className="mobile-discovery" aria-label={isAr ? "البحث والتصنيفات" : "Search and categories"}>
   <div className="catalog-welcome">
     <span className="catalog-welcome-kicker">{isAr ? "تسوّق بذكاء مع صرفها" : "SMARTER SHOPPING WITH SARFHA"}</span>
-    <h1>{isAr ? "كل اللي محتاجاه.. في مكان واحد" : "Everything you need, in one place"}</h1>
+   
     <p>{isAr ? "اكتشف منتجات متنوعة بأسعار أقل، واختار من عروض بتدي للمنتجات فرصة جديدة." : "Discover a variety of products at better prices and give surplus items a second chance."}</p>
   </div>
   <div className="mobile-search-wrap">
